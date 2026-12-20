@@ -15,7 +15,7 @@ from clock_display import ClockDisplay
 from configuration import BACKGROUNDS, FOREGROUNDS, PADDING_RANGE, SIZE_RANGE
 from display_styles import DISPLAY_STYLES
 from scheduler import Overrides, Profile, active_profile, effective_appearance, format_minute
-from settings_widgets import description, heading, panel
+from settings_widgets import Switch, description, heading, panel
 from time_range import TimeRangeEditor
 
 
@@ -36,6 +36,7 @@ class ProfileEditor(QDialog):
         self.save_profile = save_profile
         self.setWindowTitle("Edit Schedule Profile" if profile.name else "Add Schedule Profile")
         self.name = QLineEdit(profile.name)
+        self.name.setPlaceholderText("Evening")
         self.time_range = TimeRangeEditor(profile.start, profile.end)
         self.enabled = QCheckBox("Enable this profile")
         self.enabled.setChecked(profile.enabled)
@@ -45,9 +46,8 @@ class ProfileEditor(QDialog):
         form.addRow(self.time_range)
         form.addRow(self.enabled)
 
-        override_fields = QGroupBox("Appearance overrides")
+        override_fields = QGroupBox("What changes during this time?")
         override_form = QFormLayout(override_fields)
-        override_form.addRow(description("Inherit uses the base appearance."))
         style = QComboBox()
         style.addItem("Inherit", None)
         for choice in DISPLAY_STYLES:
@@ -94,10 +94,11 @@ class ProfileEditor(QDialog):
 
         layout = QVBoxLayout(self)
         layout.addLayout(form)
+        layout.addWidget(description("Choose Inherit to keep your usual settings."))
         layout.addWidget(override_fields)
         layout.addWidget(self.error)
         layout.addWidget(buttons)
-        self.resize(505, self.sizeHint().height())
+        self.resize(626, self.sizeHint().height())
 
     def submit(self):
         start, end = self.time_range.values()
@@ -117,7 +118,7 @@ class ScheduleTab(QWidget):
     def __init__(self, preferences):
         super().__init__()
         self.preferences = preferences
-        self.master = QCheckBox("Enable appearance schedule")
+        self.master = Switch("Change the clock automatically")
         self.master.toggled.connect(self.toggle_schedule)
 
         self.profiles = QListWidget()
@@ -128,6 +129,7 @@ class ScheduleTab(QWidget):
         self.profiles.itemChanged.connect(self.toggle_profile)
 
         add = QPushButton("Add profile")
+        add.setObjectName("primary")
         add.clicked.connect(self.add_profile)
         self.edit_button = QPushButton("Edit")
         self.edit_button.clicked.connect(self.edit_profile)
@@ -141,7 +143,7 @@ class ScheduleTab(QWidget):
 
         self.error = description("")
         self.error.hide()
-        self.empty_message = description("No profiles yet. Add one to schedule an appearance change.")
+        self.empty_message = description("Try a softer color in the evening. Add a profile to choose when it starts and ends.")
         now = QTime.currentTime()
         self.preview_time = time_editor(now.hour() * 60 + now.minute())
         self.preview_time.timeChanged.connect(self.update_preview)
@@ -153,7 +155,7 @@ class ScheduleTab(QWidget):
         preview_form.addRow("Local &time", self.preview_time)
 
         profiles_panel, profiles_layout = panel()
-        profiles_layout.addWidget(heading("Daily profiles"))
+        profiles_layout.addWidget(heading("Your profiles"))
         profiles_layout.addWidget(self.master)
         profiles_layout.addWidget(self.empty_message)
         profiles_layout.addWidget(self.profiles)
@@ -162,7 +164,8 @@ class ScheduleTab(QWidget):
 
         preview_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
         preview_panel, preview_layout = panel()
-        preview_layout.addWidget(heading("Profile preview"))
+        preview_layout.addWidget(heading("Try a time"))
+        preview_layout.addWidget(description("See how your clock would look without changing the time on your computer."))
         preview_layout.addLayout(preview_form)
         preview_layout.addWidget(self.preview_status)
         preview_layout.addWidget(self.preview, alignment=Qt.AlignmentFlag.AlignHCenter)
@@ -170,6 +173,7 @@ class ScheduleTab(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 12, 6, 0)
         layout.setSpacing(10)
+        layout.addWidget(heading("Daily schedule", large=True))
         layout.addWidget(profiles_panel)
         layout.addWidget(preview_panel)
         layout.addStretch()
@@ -196,6 +200,8 @@ class ScheduleTab(QWidget):
                 self.profiles.setCurrentRow(max(0, min(current, len(schedule.profiles) - 1)))
         self.empty_message.setVisible(not schedule.profiles)
         self.profiles.setVisible(bool(schedule.profiles))
+        self.edit_button.setVisible(bool(schedule.profiles))
+        self.delete_button.setVisible(bool(schedule.profiles))
         self.update_buttons(self.profiles.currentRow())
         self.update_preview()
 

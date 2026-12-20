@@ -125,6 +125,8 @@ def main():
     tray = SystemTray(app, clock, window_manager, preferences, desktop)
     tray.show_clock()
     tray.start()
+    if sys.argv[1:] == ["--settings"]:
+        tray.open_settings()
     return app.exec()
 
 

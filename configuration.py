@@ -1,6 +1,7 @@
 """Validate and atomically persist desktop clock preferences."""
 
 import json
+import re
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
@@ -15,9 +16,10 @@ FOREGROUNDS = {
     "Green": "#50ff62",
     "White": "#ffffff",
     "Amber": "#ffbf47",
+    "Rose": "#ff8fa3", "Lilac": "#c8abff", "Ink": "#182133",
     "Cyan": "#5ce8ff",
 }
-BACKGROUNDS = {"Black": "#000000", "Charcoal": "#262626", "Navy": "#101d36"}
+BACKGROUNDS = {"Black": "#000000", "Charcoal": "#262626", "Ivory": "#fff6df", "Plum": "#36253e", "Forest": "#103931", "Navy": "#101d36"}
 SIZE_RANGE = (192, 768)
 PADDING_RANGE = (0, 32)
 VERSION = 1
@@ -32,21 +34,61 @@ class Appearance:
     use_24_hour: bool = False
     show_seconds: bool = False
     style: str = SEVEN_SEGMENT
+    family: str = "Arial"
+    weight: str = "Regular"
+    italic: bool = False
+    fill: str = "Solid"
+    accent: str = "Navy"
+    opacity: int = 100
+    radius: int = 0
+    border: int = 0
+    effect: str = "None"
 
 
 DEFAULT_APPEARANCE = Appearance()
+OPTIONS = {
+    "weight": ("Light", "Regular", "Medium", "Bold", "Black"),
+    "fill": ("Solid", "Gradient", "Transparent"),
+    "effect": ("None", "Shadow", "Outline", "Glow"),
+}
+LIMITS = {"opacity": (0, 100), "radius": (0, 64), "border": (0, 6)}
+PRESETS = {
+    "Arcade": {},
+    "Midnight": dict(style="Bold sans-serif", foreground="Cyan", background="Navy",
+                     fill="Gradient", accent="Plum", radius=18, effect="Glow"),
+    "Parchment": dict(style="Classic serif", foreground="Ink", background="Ivory",
+                      radius=12, border=2),
+    "Pine": dict(style="Modern monospace", foreground="White", background="Forest",
+                 radius=16, opacity=85, effect="Shadow"),
+    "Afterglow": dict(foreground="Amber", background="Plum", effect="Glow", radius=10),
+    "Overlay": dict(style="Bold sans-serif", foreground="White", fill="Transparent",
+                    effect="Outline"),
+}
+
+
+def styled(base, name):
+    return replace(DEFAULT_APPEARANCE, size=base.size, padding=base.padding,
+                   use_24_hour=base.use_24_hour, show_seconds=base.show_seconds,
+                   **PRESETS[name])
 
 
 def valid_appearance_value(key, value):
     if key in ("size", "padding"):
         minimum, maximum = SIZE_RANGE if key == "size" else PADDING_RANGE
         return type(value) is int and minimum <= value <= maximum
+    if key in LIMITS:
+        low, high = LIMITS[key]
+        return type(value) is int and low <= value <= high
+    if key in OPTIONS:
+        return isinstance(value, str) and value in OPTIONS[key]
+    if key == "family":
+        return isinstance(value, str) and 0 < len(value.strip()) <= 200
     if key == "style":
         return isinstance(value, str) and value in DISPLAY_STYLES
-    if key in ("foreground", "background"):
+    if key in ("foreground", "background", "accent"):
         colors = FOREGROUNDS if key == "foreground" else BACKGROUNDS
-        return isinstance(value, str) and value in colors
-    return key in ("use_24_hour", "show_seconds") and type(value) is bool
+        return isinstance(value, str) and (value in colors or bool(re.fullmatch(r"#[0-9a-fA-F]{6}", value)))
+    return key in ("use_24_hour", "show_seconds", "italic") and type(value) is bool
 
 
 def valid_position(value):

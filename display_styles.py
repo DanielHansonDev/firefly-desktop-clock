@@ -11,7 +11,7 @@ FONT_STYLES = {
     "Classic serif": ("DejaVu Serif", QFont.StyleHint.Serif, QFont.Weight.Normal),
     "Thin minimalist": ("DejaVu Sans", QFont.StyleHint.SansSerif, QFont.Weight.ExtraLight),
 }
-DISPLAY_STYLES = (SEVEN_SEGMENT, *FONT_STYLES)
+DISPLAY_STYLES = (SEVEN_SEGMENT, *FONT_STYLES, "Installed font")
 
 SEGMENTS = (
     QRect(8, 0, 36, 7),
@@ -57,11 +57,17 @@ class SegmentFace:
 
 
 class FontFace:
-    def __init__(self, style, digit_count, separator_count, has_period):
-        family, hint, weight = FONT_STYLES[style]
+    def __init__(self, style, digit_count, separator_count, has_period, appearance):
+        if style == "Installed font":
+            family = appearance.family
+            hint = QFont.StyleHint.AnyStyle
+            weight = QFont.Weight[appearance.weight.replace("Regular", "Normal")]
+        else:
+            family, hint, weight = FONT_STYLES[style]
         self.font = QFont(family)
         self.font.setStyleHint(hint)
         self.font.setWeight(weight)
+        self.font.setItalic(style == "Installed font" and appearance.italic)
         self.font.setPixelSize(72)
         self.period_font = QFont(self.font)
         self.period_font.setPixelSize(25)
@@ -104,10 +110,10 @@ class FontFace:
             painter.drawText(QPointF(period_x, self.ink_bottom - ink.bottom()), period)
 
 
-def make_face(style, use_24_hour, show_seconds):
+def make_face(style, use_24_hour, show_seconds, appearance):
     digit_count = 6 if show_seconds else 4
     separator_count = 2 if show_seconds else 1
     has_period = not use_24_hour
     if style == SEVEN_SEGMENT:
         return SegmentFace(digit_count, separator_count, has_period)
-    return FontFace(style, digit_count, separator_count, has_period)
+    return FontFace(style, digit_count, separator_count, has_period, appearance)

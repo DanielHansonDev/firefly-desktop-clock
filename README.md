@@ -1,6 +1,6 @@
 # Desktop Clock Preview
 
-**Pre-alpha · 0.1.2** — A floating, customizable local-time clock for keeping
+**Pre-alpha · 0.2.1** — A floating, customizable local-time clock for keeping
 track of time while gaming or working. The name is provisional.
 
 Drag the clock anywhere on your desktop. Open the cyan tray icon to change
@@ -27,20 +27,35 @@ configuration directory.
 
 **Windows 11 x64** is experimental. Install 64-bit Python 3.12 with the
 Windows launcher and double-click `Start-Preview.cmd`. It sets up a local
-environment and checks the pinned dependencies through pip. Native
-Windows testing is pending. Use the tray menu to quit before removing the
+environment and checks the pinned dependencies through pip. A bundled build passed a Windows 11 VM check. The Python setup path and
+physical gaming hardware still need testing. Use the tray menu to quit before removing the
 extracted directory. The Linux installer is specific to Linux.
 
 ## Controls and limits
 
 - Left-click the tray icon for Settings. Right-click to show, hide, reposition
   or quit. If no tray is available, minimize the Settings window to retain control.
-- Choose among five display styles, 12/24-hour time and optional seconds.
+- Choose among five built-in styles or an installed font, 12/24-hour time and optional seconds.
   The preview saves preferences locally. The clock runs without an account.
 - Use the timeline to set a start and end. The end minute is excluded.
   Enabled profiles cannot overlap. Schedule changes affect appearance only.
 - Always-on-top behavior depends on your game and desktop. Exclusive fullscreen
   visibility, native Wayland behavior and additional distributions need testing.
+
+## Customize the clock
+
+In Appearance, click a clock sample to pick Arcade, Midnight, Parchment, Pine, Afterglow or Overlay.
+A preset replaces the visual styling immediately and keeps size, padding,
+time format and seconds. Use Undo to reverse the most recent appearance change while Settings is open.
+Choose Customize for detailed controls, then Installed font to reveal family, weight
+and italic controls. A missing font may be substituted by the system.
+
+Select a color circle or use Hex… to pick a custom #RRGGBB color. Choose
+Solid, Gradient or Transparent under Background. Opacity affects the fill.
+The border uses the text color. The contrast hint compares lightness only.
+For a transparent clock, check the real desktop and try Outline for legibility.
+The pinned preview shows the base style. Scheduled overrides take precedence
+on the floating clock. New background and effect settings are inherited.
 
 ## Development
 

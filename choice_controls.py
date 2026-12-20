@@ -3,7 +3,7 @@
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPalette, QPen
 from PySide6.QtWidgets import (
-    QButtonGroup, QHBoxLayout, QLabel, QPushButton, QSlider, QStyle,
+    QColorDialog, QButtonGroup, QHBoxLayout, QLabel, QPushButton, QSlider, QStyle,
     QStyleOptionSlider, QToolButton, QWidget,
 )
 
@@ -54,6 +54,13 @@ class SwatchPicker(QWidget):
             self.add_choice(layout, None, inherit)
         for name, color in colors.items():
             self.add_choice(layout, name, SwatchButton(name, color))
+        self.custom = QPushButton("Hex…")
+        self.custom.setAutoDefault(False)
+        self.custom.setCheckable(True)
+        self.custom.setAccessibleName(label + " custom color")
+        self.group.addButton(self.custom)
+        layout.addWidget(self.custom)
+        self.custom.clicked.connect(self.pick_color)
         layout.addStretch()
         self.set_value(next(iter(self.buttons)))
 
@@ -64,16 +71,27 @@ class SwatchPicker(QWidget):
         button.clicked.connect(lambda: self.choose(value))
 
     def choose(self, value):
-        self.setFocusProxy(self.buttons[value])
+        self.set_value(value)
         self.valueChanged.emit(value)
 
     def set_value(self, value):
-        button = self.buttons[value]
+        self.selected = value
+        button = self.buttons.get(value, self.custom)
+        self.custom.setText(value if button == self.custom else "Hex…")
         button.setChecked(True)
         self.setFocusProxy(button)
 
     def value(self):
-        return next(key for key, button in self.buttons.items() if button.isChecked())
+        return self.selected
+
+    def pick_color(self):
+        initial = getattr(self.buttons.get(self.selected), "color", None)
+        color = QColorDialog.getColor(initial or QColor(self.selected or "#ffffff"), self,
+                                     self.accessibleName(), QColorDialog.DontUseNativeDialog)
+        if color.isValid():
+            self.choose(color.name())
+        else:
+            self.set_value(self.selected)
 
 
 class JumpSlider(QSlider):
