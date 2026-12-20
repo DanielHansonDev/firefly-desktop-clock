@@ -1,0 +1,212 @@
+"""Validate and atomically persist desktop clock preferences."""
+
+import json
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+
+from PySide6.QtCore import QIODevice, QObject, QSaveFile, QStandardPaths, Signal
+
+from display_styles import DISPLAY_STYLES, SEVEN_SEGMENT
+from identity import APP_ID
+from scheduler import Overrides, Profile, Schedule, validate_schedule
+
+
+FOREGROUNDS = {
+    "Green": "#50ff62",
+    "White": "#ffffff",
+    "Amber": "#ffbf47",
+    "Cyan": "#5ce8ff",
+}
+BACKGROUNDS = {"Black": "#000000", "Charcoal": "#262626", "Navy": "#101d36"}
+SIZE_RANGE = (192, 768)
+PADDING_RANGE = (0, 32)
+VERSION = 1
+
+
+@dataclass(frozen=True)
+class Appearance:
+    size: int = 384
+    padding: int = 11
+    foreground: str = "Green"
+    background: str = "Black"
+    use_24_hour: bool = False
+    show_seconds: bool = False
+    style: str = SEVEN_SEGMENT
+
+
+DEFAULT_APPEARANCE = Appearance()
+
+
+def valid_appearance_value(key, value):
+    if key in ("size", "padding"):
+        minimum, maximum = SIZE_RANGE if key == "size" else PADDING_RANGE
+        return type(value) is int and minimum <= value <= maximum
+    if key == "style":
+        return isinstance(value, str) and value in DISPLAY_STYLES
+    if key in ("foreground", "background"):
+        colors = FOREGROUNDS if key == "foreground" else BACKGROUNDS
+        return isinstance(value, str) and value in colors
+    return key in ("use_24_hour", "show_seconds") and type(value) is bool
+
+
+def valid_position(value):
+    return isinstance(value, (list, tuple)) and len(value) == 2 and all(
+        type(coordinate) is int and abs(coordinate) <= 1_000_000 for coordinate in value
+    )
+
+
+def read_schedule(raw):
+    if not isinstance(raw, dict) or not isinstance(raw.get("profiles"), list):
+        raise ValueError("Invalid schedule")
+    profiles = []
+    for item in raw["profiles"]:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid profile")
+        overrides = Overrides(**item.get("overrides", {}))
+        profiles.append(Profile(item["name"], item["start"], item["end"],
+                                item.get("enabled", True), overrides))
+    schedule = Schedule(raw["enabled"], tuple(profiles))
+    if schedule_error(schedule):
+        raise ValueError("Invalid schedule")
+    return schedule
+
+
+def schedule_error(schedule):
+    error = validate_schedule(schedule)
+    if error:
+        return error
+    for profile in schedule.profiles:
+        if not all(valid_appearance_value(key, value)
+                   for key, value in profile.overrides.values().items()):
+            return f'“{profile.name}” has an invalid appearance override.'
+    return ""
+
+
+class Preferences(QObject):
+    appearance_changed = Signal(object)
+    schedule_changed = Signal(object)
+    message_changed = Signal(str)
+
+    def __init__(self, path=None):
+        super().__init__()
+        if path is None:
+            config_home = QStandardPaths.writableLocation(
+                QStandardPaths.StandardLocation.GenericConfigLocation
+            )
+            path = Path(config_home) / APP_ID / "settings.json"
+        self.path = path
+        self.appearance = DEFAULT_APPEARANCE
+        self.position = None
+        self.schedule = Schedule()
+        self.message = ""
+        self.load()
+
+    def load(self):
+        try:
+            raw = json.loads(self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return
+        except (OSError, ValueError, RecursionError):
+            self.message = "Saved settings could not be read. Defaults are in use."
+            return
+
+        if not isinstance(raw, dict) or type(raw.get("version")) is not int or raw["version"] != VERSION:
+            self.message = "Saved settings have an unsupported format. Defaults are in use."
+            return
+
+        saved_appearance = raw.get("appearance", {})
+        if not isinstance(saved_appearance, dict):
+            self.message = "Some saved settings were invalid. Defaults replaced those values."
+            saved_appearance = {}
+        values = {}
+        for key in asdict(DEFAULT_APPEARANCE):
+            if key in saved_appearance:
+                value = saved_appearance[key]
+                if valid_appearance_value(key, value):
+                    values[key] = value
+                else:
+                    self.message = "Some saved settings were invalid. Defaults replaced those values."
+        self.appearance = replace(DEFAULT_APPEARANCE, **values)
+
+        position = raw.get("position")
+        if valid_position(position):
+            self.position = tuple(position)
+        elif position is not None:
+            self.message = "Some saved settings were invalid. Defaults replaced those values."
+
+        if "schedule" in raw:
+            try:
+                self.schedule = read_schedule(raw["schedule"])
+            except (AttributeError, KeyError, TypeError, ValueError):
+                self.message = "Saved schedule was invalid. Scheduling is disabled."
+
+    def change_schedule(self, schedule):
+        error = schedule_error(schedule)
+        if error:
+            return error
+        if not self.save(self.appearance, self.position, schedule):
+            return self.message
+        return ""
+
+    def change_appearance(self, **changes):
+        if not all(valid_appearance_value(key, value) for key, value in changes.items()):
+            return False
+        return self.save(replace(self.appearance, **changes), self.position)
+
+    def save_position(self, position):
+        coordinates = (position.x(), position.y())
+        if valid_position(coordinates):
+            self.save(self.appearance, coordinates)
+
+    def clear_position(self):
+        return self.save(self.appearance, None)
+
+    def restore_defaults(self):
+        return self.save(DEFAULT_APPEARANCE, None)
+
+    def save(self, appearance, position, schedule=None):
+        if schedule is None:
+            schedule = self.schedule
+        if (appearance == self.appearance and position == self.position
+                and schedule == self.schedule and not self.message):
+            return True
+
+        payload = {
+            "version": VERSION,
+            "appearance": asdict(appearance),
+            "position": position,
+            "schedule": asdict(schedule),
+        }
+        data = (json.dumps(payload, indent=2) + "\n").encode("utf-8")
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            return self.save_failed(str(error))
+
+        output = QSaveFile(str(self.path))
+        if not output.open(QIODevice.OpenModeFlag.WriteOnly):
+            return self.save_failed(output.errorString())
+        if output.write(data) != len(data):
+            detail = output.errorString()
+            output.cancelWriting()
+            return self.save_failed(detail)
+        if not output.commit():
+            return self.save_failed(output.errorString())
+
+        appearance_changed = appearance != self.appearance
+        schedule_changed = schedule != self.schedule
+        self.appearance = appearance
+        self.position = position
+        self.schedule = schedule
+        self.message = ""
+        self.message_changed.emit(self.message)
+        if appearance_changed:
+            self.appearance_changed.emit(appearance)
+        if schedule_changed:
+            self.schedule_changed.emit(schedule)
+        return True
+
+    def save_failed(self, detail):
+        self.message = f"Could not save settings. {detail}"
+        self.message_changed.emit(self.message)
+        return False
