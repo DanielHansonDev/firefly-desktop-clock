@@ -143,3 +143,33 @@ layout and close behavior in tests/test_appearance.py. Check the live window
 on both desktop backends, including the smaller Customize view. The first
 Windows 11 VM run passed 18 tests with four Linux-only skips. The Mint suite
 also covers the final compact layout and keyboard checks.
+
+## M13 · 0.3.0 · Theme collections
+
+The library is a separate themes.json beside the preview settings. The document
+contains version 1 and a themes array. One portable .clocktheme file contains
+version 1 and a single theme object holding name and appearance. See
+[the Aurora example](../examples/Aurora.clocktheme). Every Appearance field is
+required. Position, profiles and executable content have no fields in this format.
+Fonts are referenced by family name. The receiving system supplies the font.
+
+The importer accepts up to 16 KiB of UTF-8 JSON. It rejects repeated, extra and
+missing keys, unsupported versions, non-printable names and invalid appearance
+values. Names use NFC normalization, trimming and case-insensitive uniqueness
+across presets and custom themes. Collections can hold 100 snapshots. Updates
+replace the file atomically before changing the rendered gallery. A malformed
+library stays untouched and the built-in gallery remains usable.
+
+Run the regression suite with unittest discovery as described in the README.
+The Windows smoke check needs the examples directory beside clock.py. It imports
+Aurora, checks the active display, reopens the saved collection and verifies a
+portable round trip. The smoke check uses a temporary library. For a manual
+check, switch to My themes, import a file twice and give the second copy a new
+name. Check that nothing changes on the floating clock until a card is clicked.
+
+Verification for 0.3.0 on Mint X11 passed 29 tests and an isolated installation,
+launch, duplicate rejection, shutdown and uninstall. The native Windows 11
+guest (build 26200.9711, Atlas) passed 25 tests with four Linux-only skips.
+The smoke test applied Aurora from Linux and completed the export round trip.
+The guest used embedded Python on read-only media. Physical GPU and multi-DPI
+testing remain open.
