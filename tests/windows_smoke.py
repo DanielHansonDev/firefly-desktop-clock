@@ -10,6 +10,7 @@ import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import clock
+from themes import Library, import_theme, export_theme
 from configuration import PRESETS, Preferences, styled
 from platform_services import WindowsDesktop
 from PySide6.QtCore import QTimer
@@ -38,6 +39,19 @@ class TestTray(clock.SystemTray):
             self.menu.actions()[0].trigger()
             QTest.qWait(200)
             assert self.settings.isVisible()
+            sample = Path(clock.__file__).parent / "examples" / "Aurora.clocktheme"
+            name, appearance = import_theme(sample)
+            gallery = self.settings.themes
+            assert gallery.change(name=name, appearance=appearance)
+            gallery.cards[name].click()
+            QTest.qWait(250)
+            assert self.clock.appearance == appearance
+            saved = Library(gallery.library.path).items[name]
+            output = gallery.library.path.with_name("roundtrip.clocktheme")
+            export_theme(output, name, saved)
+            assert import_theme(output) == (name, appearance)
+            print("Theme import, application, persistence and export passed")
+            self.settings.undo.click()
             self.visibility_action.trigger()
             assert not self.clock.isVisible()
             self.visibility_action.trigger()
