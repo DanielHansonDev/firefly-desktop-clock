@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import datetime
 
 from identity import APP_NAME
+from theme_gallery import ThemeGallery
 from PySide6.QtCore import QSignalBlocker, Qt, Signal, QTimer
 from PySide6.QtGui import QFont, QColor, QPalette
 from PySide6.QtWidgets import (
@@ -151,6 +152,9 @@ class SettingsWindow(QDialog):
         form = QFormLayout()
         form.setHorizontalSpacing(14)
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        self.themes = ThemeGallery(self.preferences)
+        self.themes.apply_requested.connect(self.apply_look)
+        self.themes.saved.connect(self.show_themes)
         self.looks = {}
         gallery = QWidget()
         grid = QGridLayout(gallery)
@@ -260,7 +264,10 @@ class SettingsWindow(QDialog):
         basic_layout = QVBoxLayout(basic)
         basic_layout.setContentsMargins(0, 0, 0, 0)
         basic_layout.setSpacing(12)
+        self.gallery = gallery
         basic_layout.addWidget(gallery)
+        basic_layout.addWidget(self.themes)
+        self.themes.hide()
         basic_layout.addWidget(time_panel)
         basic_layout.addStretch()
         details = QWidget()
@@ -278,7 +285,23 @@ class SettingsWindow(QDialog):
         stack.setSpacing(10)
         stack.addWidget(preview_panel)
         toolbar = QHBoxLayout()
-        self.mode_title = heading("Choose a look")
+        self.collections = QTabBar()
+        self.collections.setDrawBase(False)
+        self.collections.setExpanding(False)
+        self.collections.setUsesScrollButtons(False)
+        self.collections.setStyleSheet("QTabBar::tab { padding: 8px 10px; }")
+        self.collections.addTab("Built-in")
+        self.collections.addTab("My themes")
+        self.collections.setMinimumWidth(self.collections.fontMetrics().horizontalAdvance("Built-inMy themes") + 66)
+        self.collections.currentChanged.connect(self.switch_collection)
+        toolbar.addWidget(self.collections)
+        self.mode_title = heading("Customize")
+        self.mode_title.hide()
+        self.save_theme = QPushButton("Save as theme")
+        self.save_theme.clicked.connect(self.themes.save_current)
+        self.save_theme.setEnabled(not self.themes.library.error)
+        self.save_theme.hide()
+        toolbar.addWidget(self.save_theme)
         toolbar.addWidget(self.mode_title)
         toolbar.addStretch()
         self.undo = QPushButton("Undo")
@@ -298,6 +321,7 @@ class SettingsWindow(QDialog):
         super().resizeEvent(event)
         if hasattr(self, "hint"):
             self.hint.setVisible(self.width() >= 540)
+            self.mode_title.setVisible(self.modes.currentIndex() == 1 and self.width() >= 600)
             self.sky.setMinimumHeight(max(86, min(148, self.height() - 510)))
 
     def showEvent(self, event):
@@ -312,17 +336,32 @@ class SettingsWindow(QDialog):
         self.timer.stop()
         super().hideEvent(event)
 
+    def switch_collection(self, index):
+        self.gallery.setVisible(index == 0)
+        self.themes.setVisible(index == 1)
+        self.modes.widget(0).verticalScrollBar().setValue(0)
+
+    def show_themes(self):
+        if self.modes.currentIndex():
+            self.toggle_details()
+        self.collections.setCurrentIndex(1)
+        self.switch_collection(1)
+
     def toggle_details(self):
         details = self.modes.currentIndex() == 0
         self.modes.setCurrentIndex(int(details))
         self.modes.currentWidget().verticalScrollBar().setValue(0)
-        self.mode_title.setText("Customize your clock" if details else "Choose a look")
+        self.collections.setVisible(not details)
+        self.save_theme.setVisible(details)
+        self.mode_title.setVisible(details and self.width() >= 600)
         self.customize.setText("←  Back to looks" if details else "Customize  →")
 
     def apply_preset(self, name):
+        self.apply_look(styled(self.preferences.appearance, name))
+
+    def apply_look(self, new):
         prefs = self.preferences
         current = prefs.appearance
-        new = styled(current, name)
         if new != current and prefs.save(new, prefs.position):
             self.previous = current
             self.undo.show()
@@ -380,6 +419,7 @@ class SettingsWindow(QDialog):
             self.autostart_message.show()
 
     def sync_appearance(self, appearance):
+        self.themes.sync(appearance)
         for name, button in self.looks.items():
             button.setChecked(appearance == styled(appearance, name))
         for key, (widget, setter, _) in self.controls.items():

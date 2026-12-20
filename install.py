@@ -34,7 +34,7 @@ APP_FILES = (
     "platform_services.py", "linux_desktop.py", "identity.py", "choice_controls.py", "clock.py", "clock_display.py", "configuration.py",
     "desktop_integration.py", "display_styles.py", "schedule_window.py",
     "scheduler.py", "settings_widgets.py", "settings_window.py", "system_tray.py",
-    "time_range.py", "window_manager.py",
+    "themes.py", "theme_gallery.py", "time_range.py", "window_manager.py",
 )
 GENERATE_ICON = '''
 from PySide6.QtWidgets import QApplication

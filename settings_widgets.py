@@ -122,7 +122,7 @@ class Sky(QFrame):
 class LookButton(QPushButton):
     """Use the actual clock renderer for each selectable sample."""
 
-    def __init__(self, name):
+    def __init__(self, name, appearance=None):
         super().__init__(name)
         self.setAccessibleName(name + " preset")
         self.setAutoDefault(False)
@@ -130,10 +130,25 @@ class LookButton(QPushButton):
         self.setMinimumSize(108, 104)
         self.setMouseTracking(True)
         self.setCursor(Qt.PointingHandCursor)
-        sample = ClockDisplay(styled(DEFAULT_APPEARANCE, name), self, display_scale=.65)
+        self.more = None
+        if appearance is not None:
+            self.setAccessibleName(name + " theme")
+            self.setToolTip(name)
+            self.more = QPushButton("•••", self)
+            self.more.setAccessibleName("Manage " + name)
+            self.more.setAutoDefault(False)
+            self.more.setFixedSize(32, 24)
+            self.more.setStyleSheet("QPushButton { padding:0; border:0; background:transparent; color:#4c409a; } QPushButton:hover, QPushButton:focus { background:#dcd6ff; }")
+            self.more.move(4, self.height()-29)
+        sample = ClockDisplay(appearance or styled(DEFAULT_APPEARANCE, name), self, display_scale=.65)
         sample.set_clock_time(datetime(2000, 1, 1, 22, 8))
         sample.hide()
         self.sample = sample
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self.more:
+            self.more.move(4, self.height()-29)
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -149,7 +164,7 @@ class LookButton(QPushButton):
         p.setPen(Qt.NoPen)
         backdrop = {"Arcade":"#000000", "Midnight":"#211e3c", "Parchment":"#fff6df",
                     "Pine":"#103931", "Afterglow":"#36253e", "Overlay":"#575b89"}
-        p.setBrush(QColor(backdrop[self.text()]))
+        p.setBrush(QColor(backdrop.get(self.text(), "#575b89")))
         p.drawRoundedRect(box, 7, 7)
         if not hasattr(self, "image"):
             self.image = QPixmap(self.sample.size())
@@ -163,7 +178,11 @@ class LookButton(QPushButton):
         font = self.font()
         font.setBold(active)
         p.setFont(font)
-        p.drawText(0, self.height()-31, self.width(), 28, Qt.AlignCenter, self.text())
+        left = 36 if self.more else 4
+        right = 28 if active else 5
+        width = self.width() - left - right
+        label = p.fontMetrics().elidedText(self.text(), Qt.ElideRight, width)
+        p.drawText(left, self.height()-31, width, 28, Qt.AlignCenter, label)
         if active:
             p.setBrush(QColor("#654bd1"))
             p.setPen(Qt.NoPen)

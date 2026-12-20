@@ -2,4 +2,4 @@
 
 APP_ID = "desktop-clock-dev"
 APP_NAME = "Desktop Clock Preview"
-APP_VERSION = "0.2.1"
+APP_VERSION = "0.3.0"

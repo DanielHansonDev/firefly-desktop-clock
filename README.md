@@ -1,6 +1,6 @@
 # Desktop Clock Preview
 
-**Pre-alpha · 0.2.1** — A floating, customizable local-time clock for keeping
+**Pre-alpha · 0.3.0** — A floating, customizable local-time clock for keeping
 track of time while gaming or working. The name is provisional.
 
 Drag the clock anywhere on your desktop. Open the cyan tray icon to change
@@ -57,6 +57,26 @@ For a transparent clock, check the real desktop and try Outline for legibility.
 The pinned preview shows the base style. Scheduled overrides take precedence
 on the floating clock. New background and effect settings are inherited.
 
+## Save and share themes
+
+1. Open **Appearance → Customize** and choose **Save as theme**. You can also
+   open **My themes → Save current look**. Give the look a unique name.
+2. Click any saved card to restore its size, padding, time format, seconds and
+   styling. Use **Undo** to return to the previous appearance. **Built-in**
+   always contains the six original presets.
+3. Select **•••** on a saved card to rename, duplicate, export or delete it.
+   To update a theme, adjust the clock first, then choose **Replace with
+   current look** on the card you want to change.
+4. Send the exported **.clocktheme** file. The recipient can choose **My
+   themes → Import theme** and confirm a name. Try [Aurora](examples/Aurora.clocktheme).
+   Import adds a card without changing the clock. Click the card to apply it.
+
+Themes capture your base appearance. Scheduled changes, position, login settings
+and font files stay on the original computer. A missing font may look different.
+Deleting a theme leaves the current clock appearance alone. Restore defaults
+keeps the collection. If the app reports a damaged themes.json, back up the
+file before moving it aside with the preview closed.
+
 ## Development
 
 Run `python3 -m venv .venv`, then
@@ -69,7 +89,7 @@ for the regression suite. On Windows use
 Please report issues with the operating system, desktop session, display
 scaling, steps to reproduce, and expected and actual behavior. Remove
 private information from screenshots and logs. Planned work includes
-Windows validation, themes, more fonts and backgrounds, and weekly scheduling.
+Windows validation, more fonts and backgrounds, and weekly scheduling.
 
 ## Source and permissions
 
