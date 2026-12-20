@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "theme": {
+    "name": "Aurora",
+    "appearance": {
+      "size": 400,
+      "padding": 11,
+      "foreground": "#91ffe0",
+      "background": "#103447",
+      "use_24_hour": false,
+      "show_seconds": true,
+      "style": "Bold sans-serif",
+      "family": "Arial",
+      "weight": "Regular",
+      "italic": false,
+      "fill": "Gradient",
+      "accent": "#542964",
+      "opacity": 100,
+      "radius": 20,
+      "border": 0,
+      "effect": "Glow"
+    }
+  }
+}
