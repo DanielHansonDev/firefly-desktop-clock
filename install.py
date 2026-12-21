@@ -28,13 +28,16 @@ set -eu
 root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 release=$(CDPATH='' cd -- "$root/current" && pwd -P)
 export QT_QPA_PLATFORM=xcb
+if [ -d "$release/app/PySide6" ]; then
+    exec /usr/bin/python3 -EsB "$release/app/clock.py" "$@"
+fi
 exec "$release/venv/bin/python" "$release/app/clock.py" "$@"
 """
 APP_FILES = (
     "platform_services.py", "linux_desktop.py", "identity.py", "choice_controls.py", "clock.py", "clock_display.py", "configuration.py",
     "desktop_integration.py", "display_styles.py", "schedule_window.py",
     "scheduler.py", "settings_widgets.py", "settings_window.py", "system_tray.py",
-    "themes.py", "theme_gallery.py", "time_range.py", "window_manager.py",
+    "themes.py", "theme_gallery.py", "time_range.py", "window_manager.py", "shortcuts.py", "desktop_controls.py",
 )
 GENERATE_ICON = '''
 from PySide6.QtWidgets import QApplication
@@ -75,6 +78,8 @@ def stop_installed_clock(root):
         arguments = (Path("/proc") / str(pid) / "cmdline").read_bytes().split(b"\0")
         if len(arguments) < 2:
             return
+        if arguments[1] == b"-EsB" and len(arguments) > 2:
+            arguments = arguments[1:]
         program = Path(os.fsdecode(arguments[1]))
         if not program.is_absolute() or program.name != "clock.py" or program.parent.name != "app":
             return
@@ -98,6 +103,14 @@ def prepare_release(release):
         shutil.copy2(SOURCE / name, app / name)
     requirements = release / "requirements.txt"
     shutil.copy2(SOURCE / "requirements.txt", requirements)
+    if (SOURCE / "bundle.txt").is_file():
+        for component in ("PySide6", "shiboken6", *SOURCE.glob("*.dist-info")):
+            directory = SOURCE / component
+            shutil.copytree(directory, app / directory.name)
+        for name in ("icon.png", "LICENSE", "NOTICES", "LGPL-3", "GPL-3", "bundle.txt"):
+            shutil.copy2(SOURCE / name, release / name)
+        subprocess.run(["/usr/bin/python3", "-EsB", str(app / "clock.py"), "--version"], check=True)
+        return
     subprocess.run([sys.executable, "-m", "venv", str(release / "venv")], check=True)
     python = release / "venv" / "bin" / "python"
     subprocess.run([

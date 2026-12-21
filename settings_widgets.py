@@ -122,7 +122,7 @@ class Sky(QFrame):
 class LookButton(QPushButton):
     """Use the actual clock renderer for each selectable sample."""
 
-    def __init__(self, name, appearance=None):
+    def __init__(self, name, appearance=None, manage=True):
         super().__init__(name)
         self.setAccessibleName(name + " preset")
         self.setAutoDefault(False)
@@ -131,7 +131,7 @@ class LookButton(QPushButton):
         self.setMouseTracking(True)
         self.setCursor(Qt.PointingHandCursor)
         self.more = None
-        if appearance is not None:
+        if appearance is not None and manage:
             self.setAccessibleName(name + " theme")
             self.setToolTip(name)
             self.more = QPushButton("•••", self)
@@ -140,6 +140,8 @@ class LookButton(QPushButton):
             self.more.setFixedSize(32, 24)
             self.more.setStyleSheet("QPushButton { padding:0; border:0; background:transparent; color:#4c409a; } QPushButton:hover, QPushButton:focus { background:#dcd6ff; }")
             self.more.move(4, self.height()-29)
+        if appearance is not None and not manage:
+            self.setToolTip(name)
         sample = ClockDisplay(appearance or styled(DEFAULT_APPEARANCE, name), self, display_scale=.65)
         sample.set_clock_time(datetime(2000, 1, 1, 22, 8))
         sample.hide()

@@ -40,9 +40,13 @@ def startup_entry():
     return config_home() / "autostart" / ENTRY_NAME
 
 
+def system_package():
+    return Path(__file__).resolve().parent == Path("/usr/lib") / APP_ID
+
+
 def is_installed_copy():
     app_dir = Path(__file__).resolve().parent
-    return (
+    return system_package() or (
         app_dir.name == "app"
         and app_dir.parent.parent == install_root().resolve() / "releases"
         and (install_root() / "run").is_file()
@@ -88,6 +92,8 @@ def desktop_entry(autostart=False):
         "Categories=Utility;Clock;",
         MANAGED_ENTRY,
     ]
+    if system_package():
+        lines[4:6] = [f"Exec=/usr/bin/{APP_ID}", f"Icon={APP_ID}", f"TryExec=/usr/bin/{APP_ID}"]
     if autostart:
         lines.append("X-GNOME-Autostart-enabled=true")
     return "\n".join(lines) + "\n"

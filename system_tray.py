@@ -5,6 +5,7 @@ from PySide6.QtCore import QObject, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
+from desktop_controls import DesktopControls
 from settings_window import SettingsWindow
 
 
@@ -38,8 +39,10 @@ class SystemTray(QObject):
         self.menu.addAction("Settings", self.open_settings)
         self.visibility_action = self.menu.addAction("", self.toggle_clock)
         self.menu.addAction("Reset position", self.reset_position)
+        self.controls = DesktopControls(app, self)
+        clock.drag_finished.connect(self.controls.refresh_screens)
         self.menu.addSeparator()
-        self.quit_action = self.menu.addAction("Quit", app.quit)
+        self.quit_action = self.menu.addAction("Quit", lambda: app.exit(0))
 
         self.tray = QSystemTrayIcon(clock_icon(), self)
         self.tray.setToolTip(APP_NAME)
@@ -62,6 +65,7 @@ class SystemTray(QObject):
     def reset_position(self):
         if self.preferences.clear_position():
             self.window_manager.reset_position()
+            self.controls.refresh_screens()
 
     def toggle_clock(self):
         if self.clock.isVisible():
@@ -84,5 +88,7 @@ class SystemTray(QObject):
             self.settings.showNormal()
         else:
             self.settings.show()
+        if self.settings.schedule_tab.isVisible():
+            self.settings.schedule_tab.jump_now()
         self.settings.raise_()
         self.settings.activateWindow()

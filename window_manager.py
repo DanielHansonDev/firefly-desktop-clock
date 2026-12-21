@@ -28,6 +28,18 @@ def recovered_position(window, screen_areas):
     )
 
 
+def snapped_position(window, area, margin=14):
+    point = window.topLeft()
+    for value, low, high, setter in (
+        (point.x(), area.left(), area.right()-window.width()+1, point.setX),
+        (point.y(), area.top(), area.bottom()-window.height()+1, point.setY),
+    ):
+        nearest = min((low, high), key=lambda edge: abs(edge-value))
+        if abs(nearest-value) <= margin:
+            setter(nearest)
+    return point
+
+
 class WindowManager(QObject):
     position_recovered = Signal()
 
@@ -78,17 +90,26 @@ class WindowManager(QObject):
         if scheduled and self.clock.pos() != anchor:
             self.schedule_anchor = anchor
 
-    def finish_drag(self):
+    def finish_drag(self, snap=False):
+        if snap:
+            rect = self.clock.geometry()
+            screen = self.app.screenAt(rect.center())
+            if screen:
+                self.clock.move(snapped_position(rect, screen.availableGeometry()))
         self.schedule_anchor = None
         self.recover_position(notify=False)
 
     def reset_position(self):
         self.schedule_anchor = None
-        screen = self.app.primaryScreen()
+        self.move_to(self.app.primaryScreen())
+
+    def move_to(self, screen):
+        self.schedule_anchor = None
         if screen is None:
             return
         available = screen.availableGeometry()
         self.clock.move(
-            available.right() - self.clock.width() - 15, available.top() + 16
+            max(available.left(), available.right() - self.clock.width() - 15),
+            max(available.top(), min(available.top()+16, available.bottom()-self.clock.height()+1))
         )
         self.recover_position()

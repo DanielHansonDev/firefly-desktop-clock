@@ -112,13 +112,16 @@ class JumpSlider(QSlider):
         handle = self.style().subControlRect(control, options, QStyle.SubControl.SC_SliderHandle, self)
         return options, groove, handle
 
-    def update_from_pointer(self, x):
+    def pointer_value(self, x):
         options, groove, handle = self.track_geometry()
         position = round(x - self.grab_offset - groove.left())
         span = max(1, groove.width() - handle.width())
-        self.setSliderPosition(QStyle.sliderValueFromPosition(
+        return QStyle.sliderValueFromPosition(
             self.minimum(), self.maximum(), position, span, options.upsideDown,
-        ))
+        )
+
+    def update_from_pointer(self, x, modifiers=Qt.NoModifier):
+        self.setSliderPosition(self.pointer_value(x))
 
     def mousePressEvent(self, event):
         if event.button() != Qt.MouseButton.LeftButton:
@@ -130,19 +133,19 @@ class JumpSlider(QSlider):
         self.grab_offset = (x - handle.left() if handle.contains(event.position().toPoint())
                             else handle.width() / 2)
         self.setSliderDown(True)
-        self.update_from_pointer(x)
+        self.update_from_pointer(x, event.modifiers())
         event.accept()
 
     def mouseMoveEvent(self, event):
         if self.isSliderDown() and event.buttons() & Qt.MouseButton.LeftButton:
-            self.update_from_pointer(event.position().x())
+            self.update_from_pointer(event.position().x(), event.modifiers())
             event.accept()
         else:
             super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.isSliderDown():
-            self.update_from_pointer(event.position().x())
+            self.update_from_pointer(event.position().x(), event.modifiers())
             self.setSliderDown(False)
             self.setValue(self.sliderPosition())
             event.accept()

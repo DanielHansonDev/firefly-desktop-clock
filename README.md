@@ -1,6 +1,6 @@
 # Desktop Clock Preview
 
-**Pre-alpha · 0.3.0** — A floating, customizable local-time clock for keeping
+**Pre-alpha · 0.7.0** — A floating, customizable local-time clock for keeping
 track of time while gaming or working. The name is provisional.
 
 Drag the clock anywhere on your desktop. Open the cyan tray icon to change
@@ -8,7 +8,16 @@ the face, colors, size, or padding. Use the Schedule tab to switch appearance
 automatically throughout the day. Profiles can cross midnight, inherit
 individual settings, and be previewed without changing the system clock.
 
-## Try the preview
+[View the changelog](CHANGELOG.md)
+
+## Linux packages
+
+The private 0.7.0 evaluation builds include a Debian package and a portable
+archive with an optional user installer. See [installation and rollback](docs/linux.md)
+and [test coverage](docs/engineering.md#m18--070--linux-packages). Choose a single
+installation method. Public binaries are pending review.
+
+## Try the preview from source
 
 Download the source using **Code → Download ZIP** and extract it first.
 
@@ -41,6 +50,29 @@ extracted directory. The Linux installer is specific to Linux.
   Enabled profiles cannot overlap. Schedule changes affect appearance only.
 - Always-on-top behavior depends on your game and desktop. Exclusive fullscreen
   visibility, native Wayland behavior and additional distributions need testing.
+
+## Placement and optional gaming controls
+
+Under **General**, choose a monitor and select **Move here**. The clock moves
+near its top right. **Reset position** uses your main monitor. Lock position
+prevents dragging while keeping these buttons available. Snap to screen edges
+aligns the clock within 14 logical pixels when you release it. Lock and snap
+are saved. The clock checks its position again when the screen layout changes.
+
+Gaming Mode combines position lock, click-through and global shortcuts with
+the usual always-on-top request. Switch it off to restore your previous choices.
+You can also enable click-through or shortcuts separately. These session controls
+start off each time. They are available on Windows and X11.
+
+| When shortcuts are enabled | Action |
+| --- | --- |
+| Ctrl + Alt + Shift + C | Hide or show the clock |
+| Ctrl + Alt + Shift + L | Lock, or unlock and show the clock, leaving Gaming Mode and click-through |
+
+If registration fails, both shortcuts stay unavailable. Choose **Unlock and
+show clock** in General or the tray. Without a tray, reopen the minimized
+Settings window. Restarting clears click-through even if the clock was hidden.
+No game integration is required. Test in windowed or borderless mode first.
 
 ## Customize the clock
 
@@ -76,6 +108,42 @@ and font files stay on the original computer. A missing font may look different.
 Deleting a theme leaves the current clock appearance alone. Restore defaults
 keeps the collection. If the app reports a damaged themes.json, back up the
 file before moving it aside with the preview closed.
+
+## Plan a weekly schedule
+
+Open **Schedule** and drag the marker to see your clock at another time.
+Click **Now** to return to the current local time. The preview works even
+when the schedule is off. Gray gaps use your usual appearance.
+
+1. Click the timeline where you want a change to start, then **Add time slot**.
+2. Choose a saved theme or built-in sample. Optionally give the slot a name.
+   Choose Daily, Weekdays or Weekends, or click individual days. A Friday
+   slot from 10 PM to 6 AM continues through Saturday morning.
+3. Drag Start and End. The handles snap to quarter hours. Hold Ctrl while
+   dragging a handle for fine adjustments. Use the arrow keys
+   for one minute or Page Up and Page Down for 15 minutes. An earlier end
+   means the next day. Slots can touch but enabled slots cannot overlap.
+4. Save. The first enabled slot turns on **Use schedule** automatically.
+   Use the checkboxes to turn individual slots on or off. Select a slot
+   to edit or remove it. The colored banner reports the live look and next
+   scheduled change, even while you preview a different date or time.
+
+**Pause** restores your usual look for an hour or until local midnight. Click
+**Resume** to end it early. Turn off **Use schedule** for an indefinite pause.
+An amber banner indicates a pause. You can still preview the planned schedule.
+
+Choose **Skip dates** to add or remove one-time exceptions. Each skipped date
+uses your usual look from midnight to midnight, including any portion of an
+overnight slot on that date. Select a date in Preview to check it. **Now**
+returns to today's date and current time. Your computer clock is never changed.
+
+Each slot stores a copy of the chosen appearance, including
+size. Scheduled clocks and labels follow the main clock’s 12-hour or 24-hour
+format. Outside a slot, the preview names the matching saved theme or built-in
+look. An unmatched appearance is labeled Custom. After changing a theme, edit the slot and select the theme again to update
+it. **Keep current** preserves the saved copy. **Individual settings** supports
+partial changes that inherit the rest from your usual look. Existing profiles
+retain those individual settings. Older daily slots continue to repeat every day until edited.
 
 ## Development
 

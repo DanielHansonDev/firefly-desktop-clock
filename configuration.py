@@ -9,7 +9,7 @@ from PySide6.QtCore import QIODevice, QObject, QSaveFile, QStandardPaths, Signal
 
 from display_styles import DISPLAY_STYLES, SEVEN_SEGMENT
 from identity import APP_ID
-from scheduler import Overrides, Profile, Schedule, validate_schedule
+from scheduler import EVERY_DAY, Overrides, Profile, Schedule, validate_schedule
 
 
 FOREGROUNDS = {
@@ -106,15 +106,17 @@ def read_schedule(raw):
             raise ValueError("Invalid profile")
         overrides = Overrides(**item.get("overrides", {}))
         profiles.append(Profile(item["name"], item["start"], item["end"],
-                                item.get("enabled", True), overrides))
-    schedule = Schedule(raw["enabled"], tuple(profiles))
+                                item.get("enabled", True), overrides, item.get("theme", ""),
+                                tuple(item.get("days", EVERY_DAY))))
+    schedule = Schedule(raw["enabled"], tuple(profiles), tuple(raw.get("skipped", ())),
+                        raw.get("pause_until", ""))
     if schedule_error(schedule):
         raise ValueError("Invalid schedule")
     return schedule
 
 
-def schedule_error(schedule):
-    error = validate_schedule(schedule)
+def schedule_error(schedule, use_24_hour=True):
+    error = validate_schedule(schedule, use_24_hour)
     if error:
         return error
     for profile in schedule.profiles:
@@ -127,6 +129,7 @@ def schedule_error(schedule):
 class Preferences(QObject):
     appearance_changed = Signal(object)
     schedule_changed = Signal(object)
+    placement_changed = Signal()
     message_changed = Signal(str)
 
     def __init__(self, path=None):
@@ -138,6 +141,7 @@ class Preferences(QObject):
             path = Path(config_home) / APP_ID / "settings.json"
         self.path = path
         self.appearance = DEFAULT_APPEARANCE
+        self.locked = self.snap = False
         self.position = None
         self.schedule = Schedule()
         self.message = ""
@@ -170,6 +174,8 @@ class Preferences(QObject):
                     self.message = "Some saved settings were invalid. Defaults replaced those values."
         self.appearance = replace(DEFAULT_APPEARANCE, **values)
 
+        self.locked = raw.get("locked") is True
+        self.snap = raw.get("snap") is True
         position = raw.get("position")
         if valid_position(position):
             self.position = tuple(position)
@@ -183,7 +189,7 @@ class Preferences(QObject):
                 self.message = "Saved schedule was invalid. Scheduling is disabled."
 
     def change_schedule(self, schedule):
-        error = schedule_error(schedule)
+        error = schedule_error(schedule, self.appearance.use_24_hour)
         if error:
             return error
         if not self.save(self.appearance, self.position, schedule):
@@ -204,19 +210,22 @@ class Preferences(QObject):
         return self.save(self.appearance, None)
 
     def restore_defaults(self):
-        return self.save(DEFAULT_APPEARANCE, None)
+        return self.save(DEFAULT_APPEARANCE, None, placement=(False, False))
 
-    def save(self, appearance, position, schedule=None):
+    def save(self, appearance, position, schedule=None, placement=None):
+        placement = placement if placement is not None else (self.locked, self.snap)
+        moved = placement != (self.locked, self.snap)
         if schedule is None:
             schedule = self.schedule
         if (appearance == self.appearance and position == self.position
-                and schedule == self.schedule and not self.message):
+                and not moved and schedule == self.schedule and not self.message):
             return True
 
         payload = {
             "version": VERSION,
             "appearance": asdict(appearance),
             "position": position,
+            "locked": placement[0], "snap": placement[1],
             "schedule": asdict(schedule),
         }
         data = (json.dumps(payload, indent=2) + "\n").encode("utf-8")
@@ -240,6 +249,9 @@ class Preferences(QObject):
         self.appearance = appearance
         self.position = position
         self.schedule = schedule
+        self.locked, self.snap = placement
+        if moved:
+            self.placement_changed.emit()
         self.message = ""
         self.message_changed.emit(self.message)
         if appearance_changed:

@@ -1,0 +1,53 @@
+# Desktop Clock Preview changelog
+
+Versions below describe development checkpoints. The Linux packages are
+private test builds. See the [engineering notes](docs/engineering.md) for
+test coverage and known limitations.
+
+## 0.7.0
+
+- Added Debian packaging and a portable Linux archive with optional per-user installation.
+- Fixed quitting and upgrading when the desktop has no system tray.
+- Tested portable installation on Mint 22.2, Debian 12 and Ubuntu 24.04. Tested Debian packages on Debian 12 and Ubuntu 24.04.
+
+## 0.6.4
+
+- Fixed an X11 issue where clicking through the clock could bring another window over it.
+
+## 0.6.3
+
+- Added monitor selection, position locking, edge snapping and optional Gaming Mode.
+- Added global shortcuts and a tray action to recover a hidden or locked clock.
+
+## 0.6.2
+
+- Restored the current time when returning from slot editors or reopening the schedule from the tray.
+
+## 0.6.1
+
+- Reset the preview on entering Schedule and clarified selected days.
+
+## 0.6.0
+
+- Added weekly repeats, skipped dates, temporary pauses and a live display of the next change.
+- Enabled scheduling when the first active slot is created.
+
+## 0.5.1
+
+- Added quarter-hour snapping with Ctrl for precision. Schedule labels follow the clock format and show the usual theme name.
+
+## 0.5.0
+
+- Added an interactive daily timeline, saved theme slots and overlap checks.
+
+## 0.3.0
+
+- Added custom theme collections, editing, import and export.
+
+## 0.2.0–0.2.1
+
+- Expanded appearance options and redesigned Settings with visual previews.
+
+## 0.1.0–0.1.2
+
+- Established the independent Linux preview, isolated settings and added experimental Windows support.

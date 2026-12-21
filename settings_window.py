@@ -23,6 +23,7 @@ from settings_widgets import Switch, description, heading, panel, Sky, LookButto
 
 class SettingsWindow(QDialog):
     toggle_clock_requested = Signal()
+    defaults_restored = Signal()
 
     def __init__(self, preferences, reset_position, startup=None):
         super().__init__()
@@ -51,11 +52,14 @@ class SettingsWindow(QDialog):
         self.tabs.setFocusPolicy(Qt.StrongFocus)
         self.pages = QStackedWidget()
         for title, page in (("&Appearance", self.appearance_page()),
-                            ("&Schedule", self.scroll_page(ScheduleTab(preferences))),
+                            ("&Schedule", self.scroll_page(ScheduleTab(preferences, self.themes.library))),
                             ("&General", self.general_page())):
             self.tabs.addTab(title)
             self.pages.addWidget(page)
         self.tabs.currentChanged.connect(self.pages.setCurrentIndex)
+        self.schedule_tab = self.pages.widget(1).widget()
+        self.themes.saved.connect(self.schedule_tab.update_preview)
+        self.themes.saved.connect(lambda: self.schedule_tab.refresh_live(force=True))
         header = QHBoxLayout()
         header.addWidget(heading("Settings", large=True))
         header.addStretch()
@@ -378,7 +382,8 @@ class SettingsWindow(QDialog):
         position_layout.addWidget(description("Drag the clock anywhere. Reset it to the top right of your main screen."))
         reset = QPushButton("Reset position")
         reset.clicked.connect(self.reset_position)
-        position_layout.addWidget(reset, alignment=Qt.AlignmentFlag.AlignLeft)
+        self.position_layout, self.reset_button = position_layout, reset
+        position_layout.addWidget(reset, alignment=Qt.AlignLeft)
 
         defaults_panel, defaults_layout = panel()
         defaults_layout.addWidget(heading("Start over"))
@@ -393,6 +398,7 @@ class SettingsWindow(QDialog):
         layout.setSpacing(10)
         layout.addWidget(heading("General settings", large=True))
         layout.addWidget(position_panel)
+        self.general_layout = layout
         layout.addWidget(defaults_panel)
         if self.startup is not None:
             login_panel, login_layout = panel()
@@ -461,6 +467,7 @@ class SettingsWindow(QDialog):
 
     def restore_defaults(self):
         if self.preferences.restore_defaults():
+            self.defaults_restored.emit()
             self.previous = None
             self.undo.hide()
             self.reset_position()
