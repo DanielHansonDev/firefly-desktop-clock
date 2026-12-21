@@ -34,3 +34,14 @@ class IdentityTests(unittest.TestCase):
             self.assertFalse((root / "autostart/desktop-clock.desktop").exists())
             from install import APP_FILES
             self.assertIn("identity.py", APP_FILES)
+
+    def test_firefly_accepts_only_the_existing_installer_marker(self):
+        from install import INSTALL_MARKER, installation_marker, owns_installation
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            marker = installation_marker(root)
+            marker.write_text("Desktop Clock Preview user installation\n")
+            self.assertTrue(owns_installation(root))
+            self.assertEqual(INSTALL_MARKER, marker.read_text())
+            marker.write_text("Unrelated app\n")
+            self.assertFalse(owns_installation(root))

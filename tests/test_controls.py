@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from PySide6.QtCore import QPoint, QRect, Qt
+from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from clock import Clock
@@ -105,3 +105,27 @@ class ControlTests(unittest.TestCase):
         self.ui.rescue.trigger()
         self.assertFalse(handle.flags() & Qt.WindowTransparentForInput)
         self.assertTrue(self.c.isVisible())
+
+    def test_firefly_identity_and_icons(self):
+        from system_tray import application_icon, tray_icon
+        self.assertEqual(self.c.windowTitle(), "Firefly Desktop Clock")
+        self.assertEqual(self.tray.tray.toolTip(), self.c.windowTitle())
+        self.assertEqual(self.tray.settings.windowTitle(), self.c.windowTitle() + " Settings")
+        self.assertTrue({16, 128, 256}.issubset(s.width() for s in application_icon().availableSizes()))
+        for light in (False, True):
+            icon = tray_icon(light)
+            for n in (16, 20, 22, 24, 32):
+                image = icon.pixmap(QSize(n, n), 1.0).toImage()
+                self.assertEqual(image.width(), n)
+                self.assertEqual(image.pixelColor(int(n*.4), int(n*.63)).alpha(), 0)
+                self.assertGreater(image.pixelColor(int(n*.4), int(n*.16)).alpha(), 0)
+
+    def test_panel_change_keeps_the_same_tray(self):
+        tray = self.tray.tray
+        with patch("system_tray.panel_is_light", return_value=True):
+            self.tray.refresh_icon()
+        before = tray.icon().pixmap(32, 32).toImage()
+        with patch("system_tray.panel_is_light", return_value=False):
+            self.tray.refresh_icon()
+        self.assertIs(self.tray.tray, tray)
+        self.assertNotEqual(before, tray.icon().pixmap(32, 32).toImage())
