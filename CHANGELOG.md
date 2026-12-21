@@ -1,8 +1,14 @@
 # Desktop Clock Preview changelog
 
-Versions below describe development checkpoints. The Linux packages are
+Versions below describe development checkpoints. The packaged builds are
 private test builds. See the [engineering notes](docs/engineering.md) for
 test coverage and known limitations.
+
+## 0.7.1
+
+- Added an offline Windows x64 installer with a Start menu entry, optional desktop shortcut, login setting and uninstaller.
+- Added a portable ZIP with a launcher and a choice of local or Windows profile storage.
+- Added native Windows packaging checks for upgrades, removal and duplicate prevention.
 
 ## 0.7.0
 

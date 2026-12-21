@@ -1,6 +1,6 @@
 # Desktop Clock Preview
 
-**Pre-alpha · 0.7.0** — A floating, customizable local-time clock for keeping
+**Pre-alpha · 0.7.1** — A floating, customizable local-time clock for keeping
 track of time while gaming or working. The name is provisional.
 
 Drag the clock anywhere on your desktop. Open the cyan tray icon to change
@@ -9,6 +9,14 @@ automatically throughout the day. Profiles can cross midnight, inherit
 individual settings, and be previewed without changing the system clock.
 
 [View the changelog](CHANGELOG.md)
+
+## Windows packages
+
+0.7.1 adds a private Windows 11 x64 setup wizard and a portable ZIP.
+The installer adds Start menu access and optional desktop and login shortcuts.
+The portable edition can keep your settings beside the clock. See the
+[Windows guide](docs/windows.md) for setup, data storage and removal.
+Public downloads are pending release review.
 
 ## Linux packages
 
