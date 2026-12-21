@@ -1,19 +1,24 @@
-# Desktop Clock Preview for Windows
+# Firefly Desktop Clock for Windows
 
-Private, unsigned x64 test build for Windows 11. Both editions include
+Unsigned x64 build for Windows 11. Both editions include
 Python and Qt. No separate Python installation is required.
+
+Both editions require the Microsoft Visual C++ x64 runtime. If missing,
+install it from https://aka.ms/vs/17/release/vc_redist.x64.exe before launch.
+Windows may warn about an unknown publisher. Verify the file and its source.
+Leave Windows security controls enabled.
 
 ## Setup
 
-Quit any preview from its tray icon. Run the Setup executable. Choose the
+Quit Firefly or any older preview from its tray icon. Run the Setup executable. Choose the
 optional desktop shortcut and Launch at login if you want them. Setup uses
-your Windows account and adds Desktop Clock Preview to Start. Open General
+your Windows account and adds Firefly Desktop Clock to Start. Open General
 in Settings to change login startup later.
 
 Quit before upgrading or uninstalling. Run the newer setup to upgrade.
-Remove Desktop Clock Preview in Windows Settings under Installed apps.
+Remove Firefly Desktop Clock in Windows Settings under Installed apps.
 Your clock settings and themes remain in your profile for reinstallation.
-To roll back, quit, uninstall and run the previous trusted preview.
+To roll back, quit, uninstall and run the previous trusted version.
 
 ## Portable
 
@@ -29,8 +34,8 @@ The portable clock does not add shortcuts or a login entry.
 
 ## Troubleshooting
 
-Only one preview can run at once. Check the tray, including hidden icons.
+Only one clock can run at once. Check the tray, including hidden icons.
 Use Unlock and show clock to recover control. If setup says the clock is
-running, quit the installed preview and close any other setup windows.
+running, quit the installed clock and close any other setup windows.
 Exclusive fullscreen games, physical multi-monitor layouts and scaling
 still need hardware testing. Do not disable security controls for this build.

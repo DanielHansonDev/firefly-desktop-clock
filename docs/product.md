@@ -3,7 +3,7 @@
 The product helps people keep track of local time during gaming or desktop
 work. Users should see a readable clock immediately and be able to customize
 it extensively. Keep the default quiet, local, and usable without an account.
-The owner will choose the public name later.
+The public name is Firefly Desktop Clock. This document records the original roadmap.
 
 ## Feature inventory
 

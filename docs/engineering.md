@@ -10,7 +10,7 @@ No settings migration runs automatically.
 
 | Boundary | Current implementation | Next step |
 | --- | --- | --- |
-| Product identity | identity.py defines the temporary name, version and storage identifier. | Keep storage identifiers stable across cosmetic renames or provide explicit migration. |
+| Product identity | identity.py defines the public name, version and storage identifier. | Keep storage identifiers stable across cosmetic renames or provide explicit migration. |
 | Clock and rendering | clock.py coordinates the Qt event loop. clock_display.py and display_styles.py render the live clock and previews. | Keep wall-clock evaluation and rendering shared. Measure repaint cost and font fallback. |
 | Persistence | configuration.py validates version 1 JSON and uses QSaveFile. | Test schema migrations and retain old profiles. |
 | Schedule | scheduler.py contains daily interval and inheritance rules. schedule_window.py and time_range.py expose them to the user. | Keep evaluation independent of the desktop. Extend preview and validation together. |
@@ -398,3 +398,44 @@ The display timer now uses single shots tied to local boundaries. Hidden
 or minute-only clocks still check for time jumps at most five seconds apart
 so that the installer can interrupt a running copy within its eight-second
 limit. The appearance preview runs only on the active Appearance page.
+
+## M20 — 0.8.1 — Firefly identity and icons
+
+The display name is Firefly Desktop Clock. Keep the profile, lock, managed
+launcher marker, installer ownership marker, Windows mutex, registry key,
+installed directory and Desktop Clock.exe path stable across upgrades.
+The Linux installer marker identifies existing releases independently of the
+display name. The Windows installer checks shortcut targets before migrating
+old Start menu and desktop links. The historical license and test reports
+retain their original names.
+
+The application icon uses a centered ring and a separate 16 px drawing.
+The tray uses transparent light- and dark-panel variants and responds to
+Qt theme changes. Windows supplies SystemUsesLightTheme when available.
+Linux panels may have a different color from the application palette.
+
+All 65 tests passed at each Qt scale factor of 1, 1.5 and 2 under Xvfb.
+The bundled Linux per-user upgrade from a running 0.8.0 preserved settings,
+themes, schedules and enabled login startup. Duplicate launch and removal
+passed. The Debian package was built. Its upgrade was not retested this round.
+
+The customized Windows 11 VM ran 57 applicable tests with 7 skips before
+the additional Linux-only ownership test was added. Tray, gaming controls,
+theme persistence and scheduling checks passed. The 0.8.0 installer upgrade
+retained settings, themes and login registration, replaced the Start menu
+link, launched and uninstalled. No stock Windows or physical gaming claim.
+
+## M21 — 1.0.0 release candidate
+
+No new clock features. Verified the release files with the following checks.
+
+- Mint X11 virtual display, 65 passing tests. Portable launch, duplicate prevention,
+  running per-user upgrade from 0.8.1, enabled startup, saved profile and removal passed.
+- Debian 12 container with a virtual display, installed 0.8.1, upgraded to 1.0.0-1,
+  verified the retained profile, startup, launch and duplicate rejection, then removed it.
+- Customized Windows 11 x64 VM, 57 tests passed with eight platform skips. The
+  portable runtime passed tray, recovery, shortcut, game, theme, settings and
+  scheduling checks. Silent setup upgraded 0.8.1 and retained settings, themes,
+  Start menu access and login registration. The launcher and uninstall passed.
+  This VM already had the Microsoft C++ runtime. The missing-runtime prompt
+  was not exercised. No physical game, stock Windows or multi-DPI certification.
