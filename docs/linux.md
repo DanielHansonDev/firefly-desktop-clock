@@ -1,4 +1,4 @@
-# Linux preview 0.7.0
+# Linux preview 0.8.0
 
 Private evaluation on x86-64 X11 desktops with system Python 3.10–3.13.
 Quit the previous clock from the tray first. Pick one installation method.
@@ -7,7 +7,7 @@ The preview shares themes and settings across these methods.
 ## Mint, Ubuntu and Debian
 
 Open the .deb in the software installer or run
-`sudo apt install ./desktop-clock-dev_0.7.0-2_amd64.deb` in its folder.
+`sudo apt install ./desktop-clock-dev_0.8.0-2_amd64.deb` in its folder.
 Launch Desktop Clock Preview from the applications menu. To upgrade,
 quit the clock and install the newer file. To remove, switch off Launch at
 login and run `sudo apt remove desktop-clock-dev`. If left enabled, the

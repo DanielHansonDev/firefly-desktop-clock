@@ -388,3 +388,13 @@ and login, stock Windows installations and physical gaming displays remain
 untested. The binaries are unsigned and private pending packaging, licensing,
 security and compatibility review. This is not a support claim for any other
 Windows edition or build.
+
+## 0.8.0 · Alpha review
+
+See the [alpha report](alpha.md) for the regression matrix, idle process
+measurements, redraw timings, stress results and remaining manual checks.
+Use tests/alpha_probe.py in an isolated session to repeat the measurements.
+The display timer now uses single shots tied to local boundaries. Hidden
+or minute-only clocks still check for time jumps at most five seconds apart
+so that the installer can interrupt a running copy within its eight-second
+limit. The appearance preview runs only on the active Appearance page.
