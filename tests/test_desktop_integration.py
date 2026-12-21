@@ -57,3 +57,28 @@ class DesktopIntegrationTests(TestCase):
         while not marker.exists() and time.monotonic() < deadline:
             time.sleep(.05)
         self.assertTrue(marker.exists())
+
+    def test_system_package_autostart_has_missing_binary_guard(self):
+        with patch("desktop_integration.system_package", return_value=True):
+            text = desktop_entry(autostart=True)
+            self.assertIn("TryExec=/usr/bin/desktop-clock-dev\n", text)
+            self.assertIn("\nExec=/usr/bin/desktop-clock-dev\n", text)
+            self.assertNotIn(str(install_root()), text)
+
+    def test_no_tray_quit_button_exits(self):
+        script = """
+import clock
+from PySide6.QtCore import QTimer
+class NoTray(clock.SystemTray):
+    def start(self):
+        self.settings.enable_standalone_controls(self.quit_action)
+        self.open_settings()
+        QTimer.singleShot(100, self.settings.close_button.click)
+        QTimer.singleShot(2500, lambda: clock.QApplication.exit(5))
+clock.SystemTray = NoTray
+raise SystemExit(clock.main())
+"""
+        with tempfile.TemporaryDirectory() as runtime:
+            env = dict(os.environ, XDG_RUNTIME_DIR=runtime, QT_QPA_PLATFORM="offscreen")
+            subprocess.run([sys.executable, "-c", script], env=env, check=True, timeout=10,
+                           cwd=Path(__file__).resolve().parents[1], capture_output=True)

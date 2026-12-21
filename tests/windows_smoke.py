@@ -1,5 +1,7 @@
 """Run from the project root with the preview closed on a Windows desktop."""
 import ctypes
+from datetime import datetime, timedelta
+from dataclasses import replace
 from pathlib import Path
 import platform
 import subprocess
@@ -10,6 +12,8 @@ import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import clock
+from schedule_window import ThemeEditor, local_minute
+from scheduler import Schedule
 from themes import Library, import_theme, export_theme
 from configuration import PRESETS, Preferences, styled
 from platform_services import WindowsDesktop
@@ -36,6 +40,31 @@ class TestTray(clock.SystemTray):
                                    text=True, capture_output=True)
             assert other.returncode == 1 and "already running" in other.stderr, other.stderr
             print("Tray, topmost flag, inactive clock and duplicate rejection passed")
+            controls = self.controls
+            controls.game.click()
+            QTest.qWait(180)
+            assert self.clock.locked and controls.keys and controls.transparent, controls.info.text()
+            hwnd = ctypes.c_void_p(int(self.clock.winId()))
+            flags = ctypes.windll.user32.GetWindowLongW(hwnd, -20)
+            assert flags & 0x20 and flags & 8, hex(flags)
+            def chord(key):
+                user = ctypes.windll.user32
+                keys = [0x11, 0x12, 0x10, ord(key)]
+                for vk in keys:
+                    user.keybd_event(vk, 0, 0, 0)
+                for vk in reversed(keys):
+                    user.keybd_event(vk, 0, 2, 0)
+                QTest.qWait(180)
+            chord("C")
+            assert not self.clock.isVisible()
+            chord("L")
+            assert self.clock.isVisible() and not self.clock.locked and not controls.transparent
+            hwnd = ctypes.c_void_p(int(self.clock.winId()))
+            assert not ctypes.windll.user32.GetWindowLongW(hwnd, -20) & 0x20
+            controls.passthrough.click()
+            controls.rescue.trigger()
+            assert not controls.transparent
+            print("Gaming mode, input transparency, global shortcuts and tray recovery passed")
             self.menu.actions()[0].trigger()
             QTest.qWait(200)
             assert self.settings.isVisible()
@@ -52,6 +81,37 @@ class TestTray(clock.SystemTray):
             assert import_theme(output) == (name, appearance)
             print("Theme import, application, persistence and export passed")
             self.settings.undo.click()
+            self.settings.tabs.setCurrentIndex(1)
+            tab = self.settings.pages.currentWidget().widget()
+            minute = local_minute()
+            tab.timeline.setValue((minute - 25) % 1440)
+            editor = ThemeEditor(tab)
+            editor.show()
+            QTest.qWait(150)
+            editor.cards[0].click()
+            editor.save.click()
+            assert editor.result()
+            assert tab.master.isChecked()
+            QTest.qWait(150)
+            assert self.clock.appearance == appearance
+            tab.pause_to(datetime.now() + timedelta(hours=1))
+            assert self.clock.appearance == self.preferences.appearance
+            assert "Scheduling paused" in tab.live.text()
+            tab.pause.click()
+            assert self.clock.appearance == appearance
+            rules = self.preferences.schedule
+            tab.save_schedule(replace(rules, skipped=(datetime.now().date().isoformat(),)))
+            assert self.clock.appearance == self.preferences.appearance
+            tab.save_schedule(rules)
+            assert self.clock.appearance == appearance
+            print("Automatic activation, pause, resume and skipped date passed")
+            assert tab.timeline.height() >= 66
+            tab.timeline.setValue((minute + 360) % 1440)
+            assert tab.preview.appearance == self.preferences.appearance
+            assert self.clock.appearance == appearance
+            assert not self.preferences.change_schedule(Schedule())
+            assert self.clock.appearance == self.preferences.appearance
+            print("Theme scheduling, preview isolation and base restoration passed")
             self.visibility_action.trigger()
             assert not self.clock.isVisible()
             self.visibility_action.trigger()
