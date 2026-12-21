@@ -1,36 +1,52 @@
-# Desktop Clock Preview
+<p align="center"><img src="docs/images/logo.svg" alt="Firefly Desktop Clock" width="260"></p>
 
-**Alpha · 0.8.0** — A floating, customizable local-time clock for keeping
-track of time while gaming or working. The name is provisional.
+# Firefly Desktop Clock
 
-Drag the clock anywhere on your desktop. Open the cyan tray icon to change
-the face, colors, size, or padding. Use the Schedule tab to switch appearance
-automatically throughout the day. Profiles can cross midnight, inherit
-individual settings, and be previewed without changing the system clock.
+Keep the time in sight while you play, work or watch a movie. Drag the clock to any monitor, choose a look and schedule automatic changes. Free to use, with local settings and no account.
 
-[View the changelog](CHANGELOG.md) · [Read the 0.8.0 performance and compatibility review](docs/alpha.md)
+[**Download Firefly 1.0.0**](https://github.com/DanielHansonDev/firefly-desktop-clock/releases/tag/v1.0.0) · [Privacy](PRIVACY.md) · [License](LICENSE) · [Report a problem](https://github.com/DanielHansonDev/firefly-desktop-clock/issues/new/choose)
 
-The alpha reduces background wakeups and speeds up scheduling checks. It
-also labels more controls for assistive technology. Evaluation has covered
-virtual displays on Mint and Windows 11. Physical display and gaming
-testing is still in progress.
+## Choose your download
 
-## Windows packages
+| Computer | Recommended file | Alternatives |
+|---|---|---|
+| Windows 11 x64 | [Setup.exe](https://github.com/DanielHansonDev/firefly-desktop-clock/releases/download/v1.0.0/Firefly-Desktop-Clock-1.0.0-Windows-x64-Setup.exe) | [Portable ZIP](https://github.com/DanielHansonDev/firefly-desktop-clock/releases/download/v1.0.0/Firefly-Desktop-Clock-1.0.0-Windows-x64-Portable.zip) |
+| Linux Mint or Debian, x86-64 X11 | [Debian package](https://github.com/DanielHansonDev/firefly-desktop-clock/releases/download/v1.0.0/Firefly-Desktop-Clock-1.0.0-Linux-amd64.deb) | [Portable archive](https://github.com/DanielHansonDev/firefly-desktop-clock/releases/download/v1.0.0/Firefly-Desktop-Clock-1.0.0-Linux-x86_64.tar.gz) |
 
-The alpha includes a private Windows 11 x64 setup wizard and a portable ZIP.
-The installer adds Start menu access and optional desktop and login shortcuts.
-The portable edition can keep your settings beside the clock. See the
-[Windows guide](docs/windows.md) for setup, data storage and removal.
-Public downloads are pending release review.
+Windows packages are unsigned and require Microsoft's Visual C++ x64 runtime.
+Read the [Windows guide](docs/windows.md) or [Linux guide](docs/linux.md)
+for setup, startup, removal and troubleshooting. Linux requires system Python
+3.10–3.13. Use one installation method. Quit an existing clock before upgrading.
+The release includes SHA256SUMS for file verification.
 
-## Linux packages
+## Your first minute
 
-The private 0.8.0 evaluation builds include a Debian package and a portable
-archive with an optional user installer. See [installation and rollback](docs/linux.md)
-and [test coverage](docs/engineering.md#m18--070--linux-packages). Choose a single
-installation method. Public binaries are pending review.
+1. Open Firefly from your applications menu or run the extracted portable copy.
+2. Drag the clock to the corner you want. Click the firefly in your tray to open Settings.
+3. Choose a preset and adjust the size. Changes save automatically.
+4. Use Schedule for a different look at night. Right-click the tray icon to reset the position or quit.
 
-## Try the preview from source
+<p><img src="docs/images/Arcade.png" width="30%" alt="Green Arcade clock"> <img src="docs/images/Midnight.png" width="30%" alt="Blue Midnight clock"> <img src="docs/images/Parchment.png" width="30%" alt="Parchment clock"></p>
+
+| Appearance | Schedule |
+|---|---|
+| ![Appearance settings](docs/images/settings.png) | ![Schedule manager](docs/images/schedule.png) |
+
+## Compatibility
+
+Tested on virtual X11 displays on Linux Mint and in a customized Windows 11 x64 VM.
+Other Linux desktops, mixed-DPI hardware and exclusive fullscreen games may behave
+differently. Native Wayland and ARM builds are outside this release. Firefly
+does not inject code into games.
+
+## Upgrading from Desktop Clock Preview
+
+Firefly uses the same settings, themes, schedules, login preference and single-instance lock.
+Quit the previous clock before switching. The internal ID remains `desktop-clock-dev`.
+The tray has a transparent center. Its outline follows the Qt window palette on Linux
+and the Windows system theme on Windows. Custom desktop panels can differ from these colors.
+
+## Run from source
 
 Download the source using **Code → Download ZIP** and extract it first.
 
@@ -41,7 +57,7 @@ extracted directory with Python 3.12 and venv support.
 python3 install.py
 ```
 
-Open **Desktop Clock Preview** from the application menu. The installer
+Open **Firefly Desktop Clock** from the application menu. The installer
 uses pip and a private environment. The optional wmctrl utility enables
 workspace requests. To uninstall, run `python3 install.py uninstall`.
 Preferences remain in the desktop-clock-dev directory under your XDG
@@ -58,7 +74,7 @@ extracted directory. The Linux installer is specific to Linux.
 - Left-click the tray icon for Settings. Right-click to show, hide, reposition
   or quit. If no tray is available, minimize the Settings window to retain control.
 - Choose among five built-in styles or an installed font, 12/24-hour time and optional seconds.
-  The preview saves preferences locally. The clock runs without an account.
+  Firefly saves preferences locally. The clock runs without an account.
 - Use the timeline to set a start and end. The end minute is excluded.
   Enabled profiles cannot overlap. Schedule changes affect appearance only.
 - Always-on-top behavior depends on your game and desktop. Exclusive fullscreen
@@ -167,14 +183,12 @@ Use `QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v
 for the regression suite. On Windows use
 `.venv-win\Scripts\python.exe -m unittest discover -s tests -v`.
 
-Please report issues with the operating system, desktop session, display
-scaling, steps to reproduce, and expected and actual behavior. Remove
-private information from screenshots and logs. Planned work includes
-Windows validation, more fonts and backgrounds, and weekly scheduling.
+## Feedback and permissions
 
-## Source and permissions
+[Report a bug or suggest an improvement](https://github.com/DanielHansonDev/firefly-desktop-clock/issues/new/choose). Include
+your OS, display scaling and steps to reproduce. Please discuss changes before
+sending code. See the [changelog](CHANGELOG.md) for release history.
 
-GitHub downloads are free. See [preview terms](LICENSE) for use, private
-modification and commercial resale restrictions. Python, PySide6 and
-Shiboken are obtained separately under their respective licenses. This
-source release includes no third-party binaries or fonts.
+[Source-available terms](LICENSE) permit free personal and workplace use
+and private modifications. Redistribution and resale require permission.
+Third-party licenses remain separate. See the [distribution notes](docs/distribution.md).

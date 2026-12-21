@@ -22,7 +22,8 @@ from identity import APP_ID, APP_NAME, APP_VERSION
 
 
 SOURCE = Path(__file__).resolve().parent
-INSTALL_MARKER = f"{APP_NAME} user installation\n"
+# Stable ownership marker shared with older releases for upgrades and rollback.
+INSTALL_MARKER = "Desktop Clock Preview user installation\n"
 LAUNCHER = """#!/bin/sh
 set -eu
 root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
@@ -34,6 +35,7 @@ fi
 exec "$release/venv/bin/python" "$release/app/clock.py" "$@"
 """
 APP_FILES = (
+    "firefly.ico", "tray-on-dark.ico", "tray-on-light.ico", "firefly.svg",
     "platform_services.py", "linux_desktop.py", "identity.py", "choice_controls.py", "clock.py", "clock_display.py", "configuration.py",
     "desktop_integration.py", "display_styles.py", "schedule_window.py",
     "scheduler.py", "settings_widgets.py", "settings_window.py", "system_tray.py",
@@ -41,11 +43,11 @@ APP_FILES = (
 )
 GENERATE_ICON = '''
 from PySide6.QtWidgets import QApplication
-from system_tray import clock_icon
+from system_tray import application_icon
 import sys
 
 app = QApplication([])
-if not clock_icon(128).pixmap(128, 128).save(sys.argv[1]):
+if not application_icon().pixmap(128, 128).save(sys.argv[1]):
     sys.exit("Could not save the launcher icon.")
 '''
 
@@ -89,7 +91,7 @@ def stop_installed_clock(root):
         waiter = select.poll()
         waiter.register(process, select.POLLIN)
         if not waiter.poll(8000):
-            raise OSError("Desktop Clock Preview is still running. Quit from the tray and retry.")
+            raise OSError("Firefly Desktop Clock is still running. Quit from the tray and retry.")
     except (FileNotFoundError, ProcessLookupError):
         return
     finally:
@@ -107,7 +109,7 @@ def prepare_release(release):
         for component in ("PySide6", "shiboken6", *SOURCE.glob("*.dist-info")):
             directory = SOURCE / component
             shutil.copytree(directory, app / directory.name)
-        for name in ("icon.png", "LICENSE", "NOTICES", "LGPL-3", "GPL-3", "bundle.txt"):
+        for name in ("icon.png", "PRIVACY.md", "LICENSE", "NOTICES", "LGPL-3", "GPL-3", "bundle.txt"):
             shutil.copy2(SOURCE / name, release / name)
         subprocess.run(["/usr/bin/python3", "-EsB", str(app / "clock.py"), "--version"], check=True)
         return
@@ -187,7 +189,7 @@ def uninstall(root):
     for entry in (menu_entry(), startup_entry()):
         if is_managed_entry(entry):
             entry.unlink()
-    print("Desktop Clock Preview uninstalled. Your settings were kept.")
+    print("Firefly Desktop Clock uninstalled. Your settings were kept.")
 
 
 def main():
@@ -204,9 +206,9 @@ def main():
             operation = install if args.action == "install" else uninstall
             operation(install_root())
     except (OSError, subprocess.SubprocessError) as error:
-        parser.exit(1, f"Desktop Clock: {error}\n")
+        parser.exit(1, f"Firefly Desktop Clock: {error}\n")
     except KeyboardInterrupt:
-        parser.exit(130, "Desktop Clock installation was interrupted.\n")
+        parser.exit(130, "Firefly Desktop Clock installation was interrupted.\n")
 
 
 if __name__ == "__main__":

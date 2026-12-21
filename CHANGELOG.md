@@ -1,8 +1,21 @@
-# Desktop Clock Preview changelog
+# Firefly Desktop Clock changelog
 
 Versions below describe development checkpoints. The packaged builds are
 private test builds. See the [engineering notes](docs/engineering.md) for
 test coverage and known limitations.
+
+## 1.0.0
+
+- First release of Firefly for Windows 11 x64 and Linux X11 x86-64.
+- Includes six presets, custom themes, weekly appearance scheduling and gaming controls.
+- Preserves existing preview profiles and reduces the Linux runtime bundle.
+- Uses the separately installed Microsoft Visual C++ x64 runtime on Windows.
+
+## 0.8.1 alpha
+
+- Renamed the app to Firefly Desktop Clock and added the launcher and transparent tray icons.
+- Preserved existing profile paths, scheduled themes, login commands and instance locks.
+- Kept the installed Windows executable name for shortcut and startup compatibility.
 
 ## 0.8.0 alpha
 

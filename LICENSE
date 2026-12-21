@@ -1,18 +1,25 @@
-Desktop Clock Preview — source-available preview terms
+Firefly Desktop Clock — Source-Available License 1.0
 
-Copyright 2026 Desktop Clock Preview contributors. All rights reserved
-except for the permissions described below.
+Copyright 2026 Firefly Desktop Clock contributors, including the original
+Desktop Clock Preview contributors. All rights reserved except as granted below.
 
-You may download, install, and use this preview free of charge. You may
-inspect its source and make private modifications for your own use.
-You may view and fork the repository as permitted by GitHub's terms.
+You may download, install and use Firefly Desktop Clock free of charge,
+including at work. You may inspect its source, make backups and modify it
+privately for your own use. Keep this notice with your copies. You may view
+and fork the repository as allowed by GitHub's terms.
 
-These permissions do not grant the right to sell, sublicense, redistribute
-or commercially repackage the software or modified versions, including
-renamed or cosmetically altered copies. Obtain separate written permission
-from the relevant rights holder before doing so. Retain this notice in
-your copies. Rights available under applicable law remain unaffected.
+You need prior written permission from the relevant rights holder to sell,
+sublicense, publish, distribute or repackage the software, source or artwork,
+whether modified or unchanged. This includes renamed copies and copies with
+minor changes. You may share links to the official project. These permissions
+do not authorize you to present another product as an official Firefly release.
 
-Third-party components retain their own licenses. These terms apply only
-to the original project materials. The preview is provided as is, without
-warranty to the extent permitted by law.
+These terms cover original project materials only. Third-party materials
+retain their own terms. You may replace or modify the included LGPL libraries
+and reverse engineer the combined work to debug modifications to those
+libraries. Nothing here restricts rights under third-party licenses or
+applicable law.
+
+The software is supplied as is, without warranty, to the extent permitted
+by law. To that extent the contributors disclaim liability for damages
+arising from use of the software.

@@ -1,27 +1,38 @@
 """Tray actions and the clock's single settings window."""
 
+import sys
+from pathlib import Path
+
 from identity import APP_NAME
-from PySide6.QtCore import QObject, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtCore import QObject
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 from desktop_controls import DesktopControls
 from settings_window import SettingsWindow
 
 
-def clock_icon(size=32):
-    pixmap = QPixmap(size, size)
-    pixmap.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(pixmap)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.scale(size / 32, size / 32)
-    painter.setPen(QPen(QColor("#5ce8ff"), 2))
-    painter.setBrush(QColor("#151515"))
-    painter.drawEllipse(3, 3, 26, 26)
-    painter.drawLine(16, 8, 16, 16)
-    painter.drawLine(16, 16, 22, 19)
-    painter.end()
-    return QIcon(pixmap)
+def application_icon():
+    return QIcon(str(Path(__file__).with_name("firefly.ico")))
+
+
+def panel_is_light(app):
+    # Windows can use a dark taskbar with light application windows.
+    if sys.platform == "win32":
+        import winreg
+        try:
+            key = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as handle:
+                return bool(winreg.QueryValueEx(handle, "SystemUsesLightTheme")[0])
+        except OSError:
+            pass
+    # Qt has no cross-platform API for the panel's background color.
+    return app.palette().window().color().lightness() >= 128
+
+
+def tray_icon(light):
+    name = "tray-on-light.ico" if light else "tray-on-dark.ico"
+    return QIcon(str(Path(__file__).with_name(name)))
 
 
 class SystemTray(QObject):
@@ -44,11 +55,16 @@ class SystemTray(QObject):
         self.menu.addSeparator()
         self.quit_action = self.menu.addAction("Quit", lambda: app.exit(0))
 
-        self.tray = QSystemTrayIcon(clock_icon(), self)
+        self.tray = QSystemTrayIcon(tray_icon(panel_is_light(app)), self)
+        app.paletteChanged.connect(self.refresh_icon)
+        app.styleHints().colorSchemeChanged.connect(self.refresh_icon)
         self.tray.setToolTip(APP_NAME)
         self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self.handle_activation)
         app.aboutToQuit.connect(self.tray.hide)
+
+    def refresh_icon(self, *_):
+        self.tray.setIcon(tray_icon(panel_is_light(self.parent())))
 
     def start(self):
         self.tray.show()

@@ -12,7 +12,7 @@ from configuration import DEFAULT_APPEARANCE, Preferences
 from identity import APP_ID, APP_NAME, APP_VERSION
 from scheduler import active_profile, effective_appearance
 from platform_services import desktop_for
-from system_tray import SystemTray
+from system_tray import SystemTray, application_icon
 from window_manager import WindowManager
 
 
@@ -101,6 +101,7 @@ def main():
         return 0
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    app.setWindowIcon(application_icon())
     app.setDesktopFileName(APP_ID)
     app.setQuitOnLastWindowClosed(False)
     desktop = desktop_for(app)

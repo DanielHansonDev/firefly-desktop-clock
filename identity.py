@@ -1,5 +1,5 @@
-"""Temporary identity for the independent public-edition development channel."""
+"""Keep the storage and instance ID stable across the Firefly rename."""
 
 APP_ID = "desktop-clock-dev"
-APP_NAME = "Desktop Clock Preview"
-APP_VERSION = "0.8.0"
+APP_NAME = "Firefly Desktop Clock"
+APP_VERSION = "1.0.0"
