@@ -51,6 +51,7 @@ class ClockDisplay(QWidget):
             current += " AM" if now.hour < 12 else " PM"
         if current != self.time_text:
             self.time_text = current
+            self.setAccessibleName(current)
             self.update()
 
     def paintEvent(self, event):

@@ -16,6 +16,15 @@ from system_tray import SystemTray
 from window_manager import WindowManager
 
 
+def tick_delay(now, show_seconds):
+    """Align with the next displayed boundary, checking for wall-time jumps."""
+    ms = 1000 - now.microsecond // 1000
+    if not show_seconds:
+        ms += (59 - now.second) * 1000
+    # Bound resume, timezone change and Python signal handling latency.
+    return min(ms, 5000)
+
+
 class Clock(ClockDisplay):
     drag_finished = Signal()
     minute_changed = Signal(int)
@@ -36,7 +45,23 @@ class Clock(ClockDisplay):
         self.last_minute = (now.date(), now.hour * 60 + now.minute)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.refresh_time)
-        self.timer.start(250)
+        self.timer.setSingleShot(True)
+        self.timer.setTimerType(Qt.PreciseTimer)
+        self.arm_timer()
+
+    def arm_timer(self):
+        seconds = self.isVisible() and self.appearance.show_seconds
+        self.timer.start(tick_delay(datetime.now(), seconds))
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.refresh_time()
+
+    def apply_appearance(self, appearance):
+        super().apply_appearance(appearance)
+        if hasattr(self, "timer"):
+            self.set_clock_time(datetime.now())
+            self.arm_timer()
 
     def refresh_time(self):
         now = datetime.now()
@@ -45,6 +70,7 @@ class Clock(ClockDisplay):
         if (now.date(), minute) != self.last_minute:
             self.last_minute = (now.date(), minute)
             self.minute_changed.emit(minute)
+        self.arm_timer()
 
     def mousePressEvent(self, event):
         if not self.locked and event.button() == Qt.MouseButton.LeftButton:

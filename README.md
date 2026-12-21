@@ -1,6 +1,6 @@
 # Desktop Clock Preview
 
-**Pre-alpha · 0.7.1** — A floating, customizable local-time clock for keeping
+**Alpha · 0.8.0** — A floating, customizable local-time clock for keeping
 track of time while gaming or working. The name is provisional.
 
 Drag the clock anywhere on your desktop. Open the cyan tray icon to change
@@ -8,11 +8,16 @@ the face, colors, size, or padding. Use the Schedule tab to switch appearance
 automatically throughout the day. Profiles can cross midnight, inherit
 individual settings, and be previewed without changing the system clock.
 
-[View the changelog](CHANGELOG.md)
+[View the changelog](CHANGELOG.md) · [Read the 0.8.0 performance and compatibility review](docs/alpha.md)
+
+The alpha reduces background wakeups and speeds up scheduling checks. It
+also labels more controls for assistive technology. Evaluation has covered
+virtual displays on Mint and Windows 11. Physical display and gaming
+testing is still in progress.
 
 ## Windows packages
 
-0.7.1 adds a private Windows 11 x64 setup wizard and a portable ZIP.
+The alpha includes a private Windows 11 x64 setup wizard and a portable ZIP.
 The installer adds Start menu access and optional desktop and login shortcuts.
 The portable edition can keep your settings beside the clock. See the
 [Windows guide](docs/windows.md) for setup, data storage and removal.
@@ -20,7 +25,7 @@ Public downloads are pending release review.
 
 ## Linux packages
 
-The private 0.7.0 evaluation builds include a Debian package and a portable
+The private 0.8.0 evaluation builds include a Debian package and a portable
 archive with an optional user installer. See [installation and rollback](docs/linux.md)
 and [test coverage](docs/engineering.md#m18--070--linux-packages). Choose a single
 installation method. Public binaries are pending review.

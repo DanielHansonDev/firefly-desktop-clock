@@ -4,6 +4,14 @@ Versions below describe development checkpoints. The packaged builds are
 private test builds. See the [engineering notes](docs/engineering.md) for
 test coverage and known limitations.
 
+## 0.8.0 alpha
+
+- Aligned clock updates to the displayed time and paused hidden appearance previews.
+- Reused digit layouts for text-based faces and improved conflict checks on large weekly schedules.
+- Added accessible names for the clock, weekday buttons and appearance controls.
+- Added regression tests for time jumps, leap days, skipped dates, overlapping schedules, scaling and keyboard use.
+- Published the [alpha review and measurement procedure](docs/alpha.md).
+
 ## 0.7.1
 
 - Added an offline Windows x64 installer with a Start menu entry, optional desktop shortcut, login setting and uninstaller.

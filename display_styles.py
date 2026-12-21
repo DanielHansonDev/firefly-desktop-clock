@@ -1,7 +1,7 @@
 """Built-in clock faces drawn into a fixed layout for each time format."""
 
 from PySide6.QtCore import QPointF, QRect, Qt
-from PySide6.QtGui import QFont, QFontMetricsF
+from PySide6.QtGui import QFont, QFontMetricsF, QStaticText
 
 
 SEVEN_SEGMENT = "Seven-segment"
@@ -74,6 +74,9 @@ class FontFace:
 
         metrics = QFontMetricsF(self.font)
         period_metrics = QFontMetricsF(self.period_font)
+        self.ascent = metrics.ascent()
+        self.period_ascent = period_metrics.ascent()
+        self.glyphs = {ch: QStaticText(ch) for ch in (*"0123456789:", "AM", "PM")}
         self.bounds = {glyph: metrics.tightBoundingRect(glyph) for glyph in "0123456789:"}
         self.period_bounds = {label: period_metrics.tightBoundingRect(label)
                               for label in ("AM", "PM")}
@@ -100,14 +103,14 @@ class FontFace:
             cell_width = self.separator_width if glyph == ":" else self.digit_width
             ink = self.bounds[glyph]
             glyph_x = x + (cell_width - ink.width()) / 2 - ink.left()
-            painter.drawText(QPointF(glyph_x, self.baseline), glyph)
+            painter.drawStaticText(QPointF(glyph_x, self.baseline - self.ascent), self.glyphs[glyph])
             x += cell_width
 
         if period:
             painter.setFont(self.period_font)
             ink = self.period_bounds[period]
             period_x = x + self.period_gap + (self.period_width - ink.width()) / 2 - ink.left()
-            painter.drawText(QPointF(period_x, self.ink_bottom - ink.bottom()), period)
+            painter.drawStaticText(QPointF(period_x, self.ink_bottom - ink.bottom() - self.period_ascent), self.glyphs[period])
 
 
 def make_face(style, use_24_hour, show_seconds, appearance):

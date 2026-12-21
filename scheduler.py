@@ -1,7 +1,6 @@
 """Weekly appearance rules based on system local wall-clock minutes."""
 
 from dataclasses import dataclass, fields, replace
-from itertools import combinations
 from datetime import date, datetime, timedelta
 
 
@@ -119,12 +118,16 @@ def validate_schedule(schedule, use_24_hour=True):
         if profile.start == profile.end:
             return f'Choose different start and end times for “{profile.name}”.'
 
-    enabled = (profile for profile in schedule.profiles if profile.enabled)
-    for first, second in combinations(enabled, 2):
-        if any(max(start_a, start_b) < min(end_a, end_b)
-               for d in EVERY_DAY
-               for start_a, end_a in first.on_day(d)
-               for start_b, end_b in second.on_day(d)):
+    # Overnight slots can intersect the following day's first slot. Split
+    # before sorting so only adjacent start times need to be compared.
+    for weekday in EVERY_DAY:
+        intervals = [(start, end, i) for i, profile in enumerate(schedule.profiles)
+                     if profile.enabled for start, end in profile.on_day(weekday)]
+        intervals.sort()
+        for previous, following in zip(intervals, intervals[1:]):
+            if previous[1] <= following[0]:
+                continue
+            first, second = (schedule.profiles[i] for i in sorted((previous[2], following[2])))
             return (
                 f'“{first.name}” ({format_minute(first.start, use_24_hour)}–{format_minute(first.end, use_24_hour)}) '
                 f'overlaps “{second.name}” ({format_minute(second.start, use_24_hour)}–'
@@ -161,16 +164,23 @@ def next_change(schedule, now):
     if schedule.pause_until:
         start = max(now, datetime.fromisoformat(schedule.pause_until))
     midnight = start.replace(hour=0, minute=0, second=0, microsecond=0)
+    skipped = set(schedule.skipped)
     # Each exception can suppress at most one full weekly occurrence.
-    for offset in range(8 + 7 * len(schedule.skipped)):
+    horizon = min(8 + 7 * len(skipped), (date.max - midnight.date()).days + 1)
+    for offset in range(horizon):
         day = midnight + timedelta(days=offset)
+        if day.date().isoformat() in skipped:
+            if current is not None and day > now:
+                return day, None
+            continue
         boundaries = {day}
         if offset == 0:
             boundaries.add(start)
         for profile in enabled:
             for begin, end in profile.on_day(day.weekday()):
                 boundaries.add(day + timedelta(minutes=begin))
-                boundaries.add(day + timedelta(minutes=end))
+                if end < MINUTES_PER_DAY:  # Midnight is checked on the next day.
+                    boundaries.add(day + timedelta(minutes=end))
         for when in sorted(boundaries):
             if when > now and when >= start:
                 upcoming = profile_at(schedule, when)

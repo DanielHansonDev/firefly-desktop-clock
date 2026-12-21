@@ -35,6 +35,7 @@ class RepeatDays(QWidget):
         line.addWidget(self.quick)
         for i, name in enumerate(DAY_NAMES):
             button = QPushButton(name)
+            button.setAccessibleName(("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")[i])
             button.setCheckable(True)
             button.setAutoDefault(False)
             button.setFocusPolicy(Qt.TabFocus)
@@ -75,6 +76,7 @@ class ProfileEditor(QDialog):
         self.save_profile = save_profile
         self.setWindowTitle("Edit Schedule Profile" if profile.name else "Add Schedule Profile")
         self.name = QLineEdit(profile.name)
+        self.name.setAccessibleName("Time slot name")
         self.name.setMaxLength(max(80, len(self.name.text())))
         self.name.setPlaceholderText("Evening")
         self.time_range = TimeRangeEditor(profile.start, profile.end, base_appearance.use_24_hour)
@@ -91,6 +93,7 @@ class ProfileEditor(QDialog):
         override_fields = QGroupBox("What changes during this time?")
         override_form = QFormLayout(override_fields)
         style = QComboBox()
+        style.setAccessibleName("Scheduled display style")
         style.addItem("Inherit", None)
         for choice in DISPLAY_STYLES:
             style.addItem(choice, choice)
@@ -543,6 +546,7 @@ class ScheduleTab(QWidget):
         layout.addWidget(heading("Use your usual look all day"))
         layout.addWidget(description("Each date is skipped once, from midnight to midnight, including overnight slots."))
         picker = QDateEdit(self.calendar.date())
+        picker.setAccessibleName("Date to skip")
         picker.setCalendarPopup(True)
         picker.setDisplayFormat("ddd, MMM d, yyyy")
         line = QHBoxLayout()
@@ -551,6 +555,7 @@ class ScheduleTab(QWidget):
         line.addWidget(add)
         layout.addLayout(line)
         dates = QListWidget()
+        dates.setAccessibleName("Skipped dates")
         dates.addItems(sorted(self.preferences.schedule.skipped))
         layout.addWidget(dates)
         remove = QPushButton("Remove selected date")

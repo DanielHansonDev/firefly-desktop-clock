@@ -57,6 +57,7 @@ class SettingsWindow(QDialog):
             self.tabs.addTab(title)
             self.pages.addWidget(page)
         self.tabs.currentChanged.connect(self.pages.setCurrentIndex)
+        self.tabs.currentChanged.connect(self.sync_preview_timer)
         self.schedule_tab = self.pages.widget(1).widget()
         self.themes.saved.connect(self.schedule_tab.update_preview)
         self.themes.saved.connect(lambda: self.schedule_tab.refresh_live(force=True))
@@ -145,6 +146,7 @@ class SettingsWindow(QDialog):
         size.slider.setAccessibleDescription("Window width at default padding.")
         padding = PixelSlider("Padding", PADDING_RANGE, page_step=4)
         style = QComboBox()
+        style.setAccessibleName("Display style")
         style.addItems(DISPLAY_STYLES)
         foreground = SwatchPicker(FOREGROUNDS, "Text color")
         background = SwatchPicker(BACKGROUNDS, "Background color")
@@ -173,6 +175,7 @@ class SettingsWindow(QDialog):
             grid.setColumnStretch(i, 1)
         form.addRow("Display st&yle", style)
         family = QFontComboBox()
+        family.setAccessibleName("Font family")
         family.setFontFilters(QFontComboBox.ScalableFonts)
         family.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         family.setMinimumContentsLength(12)
@@ -181,6 +184,7 @@ class SettingsWindow(QDialog):
         combos = {}
         for key, values in OPTIONS.items():
             combos[key] = QComboBox()
+            combos[key].setAccessibleName({"weight": "Font weight", "effect": "Text effect", "fill": "Background fill"}[key])
             combos[key].addItems(values)
         form.addRow("Weight", combos["weight"])
         form.addRow("", italic)
@@ -328,10 +332,16 @@ class SettingsWindow(QDialog):
             self.mode_title.setVisible(self.modes.currentIndex() == 1 and self.width() >= 600)
             self.sky.setMinimumHeight(max(86, min(148, self.height() - 510)))
 
+    def sync_preview_timer(self):
+        if self.isVisible() and self.tabs.currentIndex() == 0:
+            self.preview.set_clock_time(datetime.now())
+            self.timer.start()
+        else:
+            self.timer.stop()
+
     def showEvent(self, event):
         super().showEvent(event)
-        self.preview.set_clock_time(datetime.now())
-        self.timer.start()
+        self.sync_preview_timer()
         self.close_button.setFocus(Qt.OtherFocusReason)
         self.previous = None
         self.undo.hide()
