@@ -55,7 +55,8 @@ multi-monitor scaling and fullscreen visibility on actual desktop sessions.
 | M15 · 0.5 | Interactive day timeline with conflict feedback and preview. |
 | M16 | Weekly rules, exceptions and pause. Test overnight and week boundaries. |
 | M17 · 0.6 | Desktop and gaming controls. Verify recovery from lock and click-through. |
-| M18–M19 · 0.7 | Linux packages and Windows installer/portable builds. Test upgrades and clean removal. |
+| M18 · 0.7.0 | Linux Debian package and portable archive. Test upgrades and clean removal. |
+| M19 · 0.7 | Windows installer and portable builds. Test upgrades and clean removal. |
 | 0.8 alpha | Internal cross-platform regression and performance review. |
 | M20 · 0.9 | Public beta after branding, licensing, privacy, package and publication approval. |
 | M21 · 1.0 release candidate | Extended operation, compatibility results and defect resolution. |

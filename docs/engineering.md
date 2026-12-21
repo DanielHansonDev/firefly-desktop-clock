@@ -173,3 +173,158 @@ guest (build 26200.9711, Atlas) passed 25 tests with four Linux-only skips.
 The smoke test applied Aurora from Linux and completed the export round trip.
 The guest used embedded Python on read-only media. Physical GPU and multi-DPI
 testing remain open.
+
+## M15 · 0.5.0 · Interactive daily schedule
+
+DaySlider selects a preview minute in local time. It previews enabled slots
+even with the master switch off. It never changes the system time or calls
+the live clock controller. The running clock still evaluates the schedule on
+minute transitions, schedule changes and base appearance changes.
+
+ThemeEditor snapshots all appearance fields in Overrides. Profile.theme is
+a display name, never a lookup key. This allows an imported theme to be
+renamed or removed independently. Older profiles have no theme field and
+retain sparse overrides. Missing values still come from the base appearance.
+Select Keep current when changing timing alone. Choosing a theme again
+refreshes its snapshot. The older individual settings editor is available
+for partial overrides. Avoid opening new schedules in older previews because
+they may reject expanded overrides.
+
+The candidate schedule uses the same validation as persistence before Save
+is enabled. Endpoints are exclusive, midnight splits an interval in two,
+and disabled slots do not reserve a range. The original 0.5.0 display used 24-hour labels.
+Five-minute pointer snapping leaves one-minute keyboard steps available.
+
+Mint X11 passed 33 tests, an isolated install and removal, and a running
+clock check for activation, preview isolation and restoration. The Windows
+11 Atlas VM (build 26200.9711) passed 29 tests with four Linux-only skips
+and the live scheduling smoke check. The demo screenshots use temporary
+preferences. No demonstration slots are installed by default.
+
+## 0.5.1 · Schedule controls
+
+The base clock owns the time convention for daily schedules. Retain the stored
+theme snapshot for compatibility, but ignore its use_24_hour override when
+computing the effective clock. Labels, conflict feedback and both rulers follow
+the same base preference. In the preview, exact saved matches take priority,
+followed by saved styles ignoring dimensions and time options, built-ins, and
+the Custom fallback. The first matching name wins for duplicate looks.
+
+Only the Start and End handles snap to quarter hours. Ctrl-dragging a handle
+uses relative motion at one minute per logical pixel. Clicking with Ctrl uses
+the raw pointer position. Value loading and keyboard events bypass snapping.
+The main preview scrubber retains its five-minute pointer steps. Existing
+times, including off-grid times, are preserved when editing a saved slot.
+
+## M16 · 0.6.0 · Weekly schedule
+
+Profile.days stores weekday numbers from Monday (0) to Sunday (6). An absent
+field migrates to all seven days. The editor and conflict checker use the same
+weekday intervals. An overnight occurrence is split at local midnight. Date
+exceptions suppress only the part falling on that date. Disabled slots do not
+block other slots. Identical time ranges on disjoint weekdays are allowed.
+
+Schedule.skipped stores ISO calendar dates. Schedule.pause_until is an optional
+local date and time at minute precision. Timed pauses survive restarts and use
+local wall time, including clock adjustments. The master switch remains the
+indefinite pause. The first transition from zero to one enabled slot in the
+editor turns the schedule on. Reading settings never enables existing rules.
+
+The live banner checks scheduled boundaries and pause expiry separately from
+the interactive preview. Preview ignores pauses but respects skipped dates and
+disabled slots. The date and minute both trigger live reevaluation after sleep.
+Weekly regression tests include legacy data, Sunday overnight spillover, date
+exceptions, pause expiry and persistence, activation and conflict detection.
+
+### 0.6.1
+
+Opening Schedule resets the preview to today and the current local minute.
+Day buttons use solid purple for selection and a dark underline for keyboard focus.
+
+### 0.6.2
+
+Returning from a slot editor or reopening Settings from the tray resets the schedule preview to now. Clicking a slot still previews its start.
+
+## M17 · 0.6.3 · Desktop controls
+
+DesktopControls connects General and the tray to WindowManager. Explicit moves
+clear the scheduled size anchor. Drag completion optionally snaps each axis
+to the center screen's available area before existing recovery runs. The
+optional locked and snap fields accept JSON booleans only and default off.
+Click-through changes Qt.WindowTransparentForInput and restores position,
+visibility and workspace requests. Gaming Mode overlays manual choices.
+
+Shortcuts are opt-in. Windows uses RegisterHotKey and a Qt native event filter.
+X11 uses libxcb and libxcb-keysyms on a separate connection with Qt socket
+notification. Modifier assumptions are Mod1 for Alt and Mod2 for Num Lock.
+Missing libraries or a conflicting chord leave the tray usable. Wayland
+gaming toggles are disabled. No key logging or polling is required.
+
+Validation used 50 Linux unit tests and 46 applicable tests on a customized
+Windows 11 x64 guest (four Linux-only skips). The guest smoke test checks
+native window flags, hotkeys, visibility and recovery. Isolated X11 testing
+verified an underlying button receives clicks only during click-through,
+duplicate reservations fail, holding C toggles once and L restores control.
+Physical games, mixed-DPI monitor changes and other desktop sessions remain
+manual checks. On hardware, move between displays, drag inside and outside
+the snap threshold, disconnect the target screen and verify accessible placement.
+Test hidden recovery and shortcut conflicts before relying on fullscreen use.
+
+Rollback by quitting via the tray and starting the 0.6.2 source with the
+existing Python environment. The earlier reader ignores new placement keys.
+Back up the preview settings first if those choices need to survive rollback.
+
+### 0.6.4 · X11 click-through
+
+On Mint, changing QWidget flags while Settings was active could remap the
+clock without _NET_WM_STATE_ABOVE. Clicking through then raised the underlying
+window over it. Change the native QWindow input flag in place on X11.
+Test with Settings open, a separate application behind the clock and Gaming
+Mode enabled. Press, drag and release over the clock. The other app must
+receive the press and the clock must remain visible throughout. Repeat after
+hiding and showing the clock, then disable Gaming Mode and verify dragging.
+
+## M18 · 0.7.0 · Linux packages
+
+Private x86-64 evaluation only. Build with system Python 3.12 on Mint,
+dpkg-deb, GNU tar, desktop-file-utils, Debian common license files and the
+desktop libraries in packaging/linux/dependencies. Use a fresh output folder.
+
+```sh
+.venv/bin/python -m pip download --only-binary=:all: -r requirements.txt -d /tmp/clock-wheels
+python3 packaging/linux/build.py /tmp/clock-wheels /tmp/clock-out
+(cd /tmp/clock-out && sha256sum -c SHA256SUMS)
+```
+
+The builder checks both wheel hashes before extraction, generates the tray
+icon offscreen and validates the desktop file. It ships the application file
+list from install.py with wheel contents, metadata, hashes and preliminary
+notices. The system interpreter loads the private modules with user site,
+Python environment overrides and bytecode writes disabled. The preview
+package has a placeholder maintainer address. Replace it and complete the
+distribution review before publication. Do not publish these files.
+
+### Verification record
+
+- Mint 22.2 with Muffin on isolated X11 passed all 53 tests. The portable
+  launcher, installation, running upgrade and removal passed.
+- Debian 12 and Ubuntu 24.04 containers with Xvfb passed fresh APT install
+  and removal, dpkg upgrade from packaging revision 1 to 2 and standalone
+  X11 startup as a non-administrator. The package manager removed its
+  launcher and private libraries. Per-user data stays outside its control.
+- The same containers passed portable launch from a path containing spaces,
+  user installation, a second installation over the running copy, duplicate
+  rejection, removal while running and byte-for-byte preservation of sample
+  schedule, appearance and theme files. The per-user menu and login entries
+  were removed. Actual session login, physical desktops outside Mint,
+  native Wayland and non-Debian package managers remain unverified.
+- Revision 1 exposed a shutdown bug without a tray. Closing the fallback
+  window minimizes it. Explicit Quit and installer SIGINT now exit the
+  event loop directly. Do not distribute revision 1.
+
+To rerun in a disposable Linux environment, install the dependencies, Xvfb,
+xauth, coreutils and a font. Use a non-root test user. After installing the
+.deb run `xvfb-run -a sh packaging/linux/smoke.sh system`. Remove the .deb,
+then run `xvfb-run -a sh packaging/linux/smoke.sh portable /tmp/clock-out/*.tar.gz`.
+The script uses a fresh home and runtime folder for each run. Discard the
+test environment after checking the results. See [rollback](linux.md).
