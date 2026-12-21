@@ -1,4 +1,4 @@
-"""Cross-build private Windows x64 previews on Linux with NSIS and PySide6."""
+"""Cross-build Windows x64 packages on Linux with NSIS and PySide6."""
 import argparse
 import hashlib
 import os
@@ -27,9 +27,14 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def removal(folder):
+def removal(folder, legacy):
     # Delete only packaged files. Preserve any unrelated user files.
     lines = ["!macro RemovePayload sub"]
+    # Older releases bundled these DLLs. Only remove them from a previous payload.
+    lines.append('!if "${sub}" == "Previous"')
+    for name in sorted(legacy):
+        lines.append('Delete "$INSTDIR\\Previous\\runtime\\' + name.replace("/", "\\") + '"')
+    lines.append('!endif')
     for f in sorted(folder.rglob("*"), reverse=True):
         name = str(f.relative_to(folder)).replace("/", "\\").replace("$", "$$")
         verb = "RMDir" if f.is_dir() else "Delete"
@@ -38,8 +43,15 @@ def removal(folder):
     return "\n".join(lines)
 
 
+def microsoft_runtime(name):
+    return Path(name).name.lower().startswith(("msvcp140", "vcruntime140", "concrt140",
+                                              "vcamp140", "vccorlib140", "vcomp140"))
+
+
 def required(name):
     """Ship the Widgets stack without the QML toolchain or development tools."""
+    if microsoft_runtime(name):
+        return False
     if not name.startswith("PySide6/"):
         return True
     part = name.removeprefix("PySide6/")
@@ -58,25 +70,22 @@ def required(name):
 
 
 def build(work, inputs, out):
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    from PySide6.QtWidgets import QApplication
-    from system_tray import clock_icon
-    app = QApplication([])
-    if not clock_icon(64).pixmap(64, 64).save(str(work/"clock.ico")):
-        raise RuntimeError("Icon generation failed")
+    shutil.copyfile(ROOT/"firefly.ico", work/"clock.ico")
     payload = work/"payload"
     runtime = payload/"runtime"
     runtime.mkdir(parents=True)
+    legacy = set()
     for name, expected in INPUTS.items():
         path = inputs/name
         if digest(path) != expected:
             raise RuntimeError(f"Input mismatch: {name}")
         with ZipFile(path) as archive:
+            legacy.update(n for n in archive.namelist() if microsoft_runtime(n))
             archive.extractall(runtime, members=[n for n in archive.namelist() if required(n)])
     for name in APP_FILES:
         shutil.copyfile(ROOT/name, runtime/name)
     shutil.copyfile(HERE/"launch.py", runtime/"launch.py")
-    for name in ("LICENSE", "docs/windows.md", "packaging/windows/NOTICES"):
+    for name in ("LICENSE", "PRIVACY.md", "docs/windows.md", "packaging/windows/NOTICES"):
         shutil.copyfile(ROOT/name, payload/Path(name).name)
     for name in ("LGPL-3", "GPL-3"):
         shutil.copyfile(Path("/usr/share/common-licenses")/name, payload/name)
@@ -85,7 +94,7 @@ def build(work, inputs, out):
     def compile_script(script):
         subprocess.run(["makensis", "-V2", "-DVERSION="+APP_VERSION, script], cwd=work, check=True)
     compile_script("launcher.nsi")
-    stem = "Desktop-Clock-Preview-"+APP_VERSION+"-Windows-x64"
+    stem = "Firefly-Desktop-Clock-"+APP_VERSION+"-Windows-x64"
     portable = out/(stem+"-Portable.zip")
     with ZipFile(portable, "w", ZIP_DEFLATED, compresslevel=3) as bundle:
         for path in sorted(payload.rglob("*")):
@@ -93,7 +102,7 @@ def build(work, inputs, out):
                 bundle.write(path, path.relative_to(payload))
         bundle.writestr("portable.ini", "; File present = save to Data. Rename to use your Windows profile.\r\n")
     (payload/"installed.flag").write_text("desktop-clock-dev\n")
-    (work/"remove.nsh").write_text(removal(payload))
+    (work/"remove.nsh").write_text(removal(payload, legacy))
     compile_script("setup.nsi")
     setup = out/(stem+"-Setup.exe")
     shutil.copyfile(work/"ClockWizard.exe", setup)
