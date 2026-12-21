@@ -328,3 +328,63 @@ xauth, coreutils and a font. Use a non-root test user. After installing the
 then run `xvfb-run -a sh packaging/linux/smoke.sh portable /tmp/clock-out/*.tar.gz`.
 The script uses a fresh home and runtime folder for each run. Discard the
 test environment after checking the results. See [rollback](linux.md).
+
+## M19 · 0.7.1 · Windows packaging
+
+Build on Linux with Python 3.12, the project requirements, NSIS 3.09 and
+the Debian common license texts. Place the official CPython 3.12.10
+embeddable amd64 ZIP under inputs/python.zip. The builder checks it and
+the Windows wheels against pinned SHA-256 digests before unpacking.
+
+```sh
+.venv/bin/python -m pip download --only-binary=:all: --platform win_amd64 -r requirements.txt -d inputs
+.venv/bin/python packaging/windows/build.py inputs out
+(cd out && sha256sum -c SHA256SUMS)
+```
+
+The compact build includes Qt Widgets and the Windows platform plugin.
+The QML toolchain and unused Qt development tools stay out of the package.
+The launcher starts the adjacent Python interpreter without a console.
+The per-user installer stages files before replacing the application in
+%LOCALAPPDATA%/Programs/DesktopClockPreview/Clock. It uses a session mutex
+to guard the installed runtime and records removal information under HKCU.
+The uninstaller removes the known payload, leaving user preferences intact.
+All editions share the per-user clock lock. The portable marker selects
+Data alongside the executable, without adding login or uninstall entries.
+
+### Native verification procedure
+
+Use a disposable Windows 11 x64 test VM only. Copy the setup executable to
+ClockInstall.exe and portable ZIP to Clock.zip in a test folder. Copy
+tests/windows_package.py alongside them. Extract the ZIP separately under
+probe. Use the wizard with both optional items selected. Clear the final
+launch checkbox. Run the following in the test folder.
+
+```bat
+probe\runtime\python.exe -B windows_package.py --disposable-vm
+```
+
+The package test writes sample preferences and exercises login entries,
+shortcuts, install, removal and reinstall. It simulates an abrupt exit only
+after matching a new guest window, lock owner and exact interpreter path.
+Do not run it against a personal Windows profile. For the application suite,
+copy tests and examples into probe/runtime and run unittest discovery and
+tests/windows_smoke.py from there. See [Windows usage and rollback](windows.md).
+
+### 0.7.1 verification
+
+A customized Windows 11 x64 VM (build 26200.10251, 100% scaling) with
+temporary disks passed 46 of 46 applicable tests, with seven Linux/X11
+checks skipped. The graphical setup wizard, menu and optional desktop
+shortcut, installed-app entry and login registration passed. Tested the
+real launcher, duplicate rejection, setup refusal while running, in-place
+replacement with the same version, uninstall, reinstall and portable Data
+isolation. Test theme and preference files survived byte-for-byte. Tray,
+topmost, input transparency, shortcut recovery, scheduling, import/export
+and rendering smoke checks also passed.
+
+This was the first installer version. Cross-version upgrades, a real sign-out
+and login, stock Windows installations and physical gaming displays remain
+untested. The binaries are unsigned and private pending packaging, licensing,
+security and compatibility review. This is not a support claim for any other
+Windows edition or build.
