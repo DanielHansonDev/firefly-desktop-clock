@@ -1,0 +1,6 @@
+Unsigned private evaluation copy. Do not redistribute.
+The clock license applies only to the application. This bundle includes
+CPython 3.12.10 x64 (runtime/LICENSE.txt), PySide6 Essentials 6.8.3,
+Qt libraries and plugins, Shiboken6 6.8.3 (runtime dist-info directories,
+LGPL-3 and GPL-3) and NSIS launcher code. Complete the third-party notices,
+source availability and license review before public distribution.
