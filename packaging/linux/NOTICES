@@ -1,0 +1,7 @@
+Private evaluation build. Do not redistribute.
+The application license covers the clock code only. PySide6 Essentials,
+Qt libraries and plugins, and Shiboken6 are supplied by The Qt Company
+and contributors. See bundle.txt for wheel versions and hashes, the
+dist-info directories for metadata, and LGPL-3 and GPL-3 for license texts.
+The system supplies Python, fonts, and native desktop libraries.
+A component-by-component notice and source review remains open before release.
